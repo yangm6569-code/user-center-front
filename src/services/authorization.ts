@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPost } from '@/services/http';
-import { toPage, toPermission, toRole, toUserAccount } from '@/services/adapters';
+import { toPermission, toRole } from '@/services/adapters';
 import type {
   AccessApplication,
   Permission,
@@ -8,7 +8,6 @@ import type {
   ResourceType,
   Role,
   RoleScope,
-  UserAuthorizationDetail,
 } from '@/types/api';
 
 export type CreateRoleParams = {

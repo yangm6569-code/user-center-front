@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPost, apiPut } from '@/services/http';
-import type { Group, GroupRoleSummary, GroupTree, GroupType, UserAccount } from '@/types/api';
+import type { GroupType } from '@/types/api';
 import { flattenGroupTree, toGroupTree, toRole, toUserAccount } from '@/services/adapters';
 
 export type CreateGroupParams = {

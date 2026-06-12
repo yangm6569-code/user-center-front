@@ -1,6 +1,6 @@
 import { apiGet, apiPost } from '@/services/http';
 import { clearLoginToken, getRefreshToken, saveLoginToken } from '@/utils/token';
-import type { CurrentUser, LoginToken } from '@/types/api';
+import type { CurrentUser } from '@/types/api';
 import { toLoginToken, toUserAccount } from '@/services/adapters';
 
 export type LoginParams = {

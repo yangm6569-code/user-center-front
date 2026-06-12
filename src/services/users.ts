@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPost, apiPut } from '@/services/http';
-import type { AccountType, LoginSession, PageResult, UserAccount, UserStatus } from '@/types/api';
+import type { AccountType, UserStatus } from '@/types/api';
 import { toPage, toSession, toUserAccount } from '@/services/adapters';
 
 export type UserQuery = {

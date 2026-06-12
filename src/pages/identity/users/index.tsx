@@ -425,7 +425,6 @@ export default function UserListPage() {
         width="min(1120px, calc(100vw - 32px))"
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
-        destroyOnClose
         title={null}
       >
         <div className="user-detail-header">

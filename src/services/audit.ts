@@ -1,5 +1,4 @@
 import { apiGet } from '@/services/http';
-import type { AuditEvent, PageResult } from '@/types/api';
 import { toAuditEvent, toPage } from '@/services/adapters';
 
 export type AuditQuery = {
