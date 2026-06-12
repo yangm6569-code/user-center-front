@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
+  PageContainer,
   ModalForm,
   ProFormDateTimePicker,
   ProFormSelect,
@@ -35,9 +36,8 @@ import {
   StopOutlined,
   UnlockOutlined,
 } from '@ant-design/icons';
-import PageHeader from '@/components/PageHeader';
 import StatusTag from '@/components/StatusTag';
-import { getUserAuthorizationDetail } from '@/modules/authorization/service';
+import { getUserAuthorizationDetail } from '@/services/authorization';
 import type {
   Group,
   Permission,
@@ -55,7 +55,7 @@ import {
   pageUsers,
   resetPassword,
   unfreezeUser,
-} from './service';
+} from '@/services/users';
 
 const statusEnum = {
   ACTIVE: { text: '启用', status: 'Success' },
@@ -93,8 +93,8 @@ function roleBindingKey(record: UserRoleBinding, index?: number) {
 export default function UserListPage() {
   const actionRef = useRef<ActionType>();
   const [createOpen, setCreateOpen] = useState(false);
-  const [freezeUserId, setFreezeUserId] = useState<number>();
-  const [resetUserId, setResetUserId] = useState<number>();
+  const [freezeUserId, setFreezeUserId] = useState<string>();
+  const [resetUserId, setResetUserId] = useState<string>();
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailUser, setDetailUser] = useState<UserAccount>();
@@ -384,16 +384,17 @@ export default function UserListPage() {
   ];
 
   return (
-    <div className="uc-page">
-      <PageHeader
-        title="用户账号"
-        description="统一维护员工、供应商、客户和服务账号"
-        extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            新建用户
-          </Button>
-        }
-      />
+    <PageContainer
+      className="uc-page-container"
+      title="用户账号"
+      subTitle="统一维护员工、供应商、客户和服务账号"
+      extra={(
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+          新建用户
+        </Button>
+      )}
+    >
+      <div className="uc-page">
 
       <Card className="uc-card uc-compact-table" styles={{ body: { padding: 0 } }}>
         <ProTable<UserAccount>
@@ -598,6 +599,7 @@ export default function UserListPage() {
       >
         <ProFormText.Password name="newPassword" label="新密码" rules={[{ required: true }]} />
       </ModalForm>
-    </div>
+      </div>
+    </PageContainer>
   );
 }

@@ -1,8 +1,8 @@
-import { history, useModel } from '@umijs/max';
+import { history, useModel } from 'umi';
 import { LockOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
-import { LoginForm, ProFormText } from '@ant-design/pro-components';
-import { Alert, Button, Card, Typography, message } from 'antd';
-import { loginByPassword } from './service';
+import { LoginForm, PageContainer, ProFormText } from '@ant-design/pro-components';
+import { Button, Card, message } from 'antd';
+import { loginByPassword } from '@/services/auth';
 
 const CONSOLE_CLIENT_ID = 'user-center-console';
 
@@ -10,10 +10,19 @@ export default function LoginPage() {
   const { setInitialState } = useModel('@@initialState');
 
   return (
-    <div className="login-shell">
-      <Card className="login-card" bordered={false}>
+    <PageContainer className="uc-page-container login-page-container" title={false}>
+      <div className="login-shell">
+      <div className="login-visual" aria-hidden="true">
+        <div className="login-visual-platform">
+          <SafetyCertificateOutlined />
+        </div>
+        <span className="login-cube login-cube-one" />
+        <span className="login-cube login-cube-two" />
+        <span className="login-cube login-cube-three" />
+      </div>
+      <Card className="login-card" variant="borderless">
         <LoginForm
-          logo={<SafetyCertificateOutlined style={{ color: '#7c3aed', fontSize: 34 }} />}
+          logo={<span className="login-logo"><SafetyCertificateOutlined /></span>}
           title="用户中台"
           subTitle="统一账号、角色权限、应用接入和审计管理"
           submitter={{
@@ -52,16 +61,6 @@ export default function LoginPage() {
             return true;
           }}
         >
-          <Alert
-            type="info"
-            showIcon
-            style={{ marginBottom: 18 }}
-            message={
-              <Typography.Text>
-                默认管理员：<Typography.Text code>admin / Admin@123456</Typography.Text>
-              </Typography.Text>
-            }
-          />
           <ProFormText
             name="username"
             fieldProps={{
@@ -82,6 +81,7 @@ export default function LoginPage() {
           />
         </LoginForm>
       </Card>
-    </div>
+      </div>
+    </PageContainer>
   );
 }

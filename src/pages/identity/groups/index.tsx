@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Key } from 'react';
-import { ModalForm, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
+import { ModalForm, PageContainer, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
 import {
   Button,
@@ -21,8 +21,6 @@ import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
 import { Tree } from 'antd';
 import {
-  ApartmentOutlined,
-  DeleteOutlined,
   DownOutlined,
   EditOutlined,
   MoreOutlined,
@@ -31,7 +29,6 @@ import {
   ReloadOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
-  TeamOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
 import StatusTag from '@/components/StatusTag';
@@ -45,9 +42,9 @@ import type {
   Role,
   UserAccount,
 } from '@/types/api';
-import { listRoles } from '@/modules/authorization/service';
-import { pageUsers } from '@/modules/users/service';
-import { pageAdminEvents } from '@/modules/audit/service';
+import { listRoles } from '@/services/authorization';
+import { pageUsers } from '@/services/users';
+import { pageAdminEvents } from '@/services/audit';
 import {
   addGroupMember,
   assignGroupRole,
@@ -58,7 +55,7 @@ import {
   removeGroupMember,
   unassignGroupRole,
   updateGroup,
-} from './service';
+} from '@/services/groups';
 
 const groupTypeOptions: { label: string; value: GroupType }[] = [
   { label: '组织', value: 'ORGANIZATION' },
@@ -74,6 +71,8 @@ const groupTypeColor: Record<GroupType, string> = {
   CUSTOM: 'purple',
 };
 
+const recordDash = '-';
+
 function groupTypeLabel(type: GroupType) {
   return groupTypeOptions.find((item) => item.value === type)?.label || type;
 }
@@ -82,7 +81,7 @@ function flattenGroups(groups: GroupTree[]): GroupTree[] {
   return groups.flatMap((group) => [group, ...flattenGroups(group.children || [])]);
 }
 
-function findGroup(groups: GroupTree[], id?: number): GroupTree | undefined {
+function findGroup(groups: GroupTree[], id?: string): GroupTree | undefined {
   if (!id) return undefined;
   for (const group of groups) {
     if (group.id === id) return group;
@@ -110,7 +109,7 @@ function filterGroups(groups: GroupTree[], keyword: string, exact: boolean): Gro
 export default function GroupListPage() {
   const [groupTree, setGroupTree] = useState<GroupTree[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
-  const [selectedGroupId, setSelectedGroupId] = useState<number>();
+  const [selectedGroupId, setSelectedGroupId] = useState<string>();
   const [activeTab, setActiveTab] = useState('children');
   const [keyword, setKeyword] = useState('');
   const [exactSearch, setExactSearch] = useState(false);
@@ -162,7 +161,7 @@ export default function GroupListPage() {
     }
   };
 
-  const loadRoleSummary = async (groupId: number) => {
+  const loadRoleSummary = async (groupId: string) => {
     setRoleLoading(true);
     try {
       setRoleSummary(await getGroupRoles(groupId));
@@ -171,7 +170,7 @@ export default function GroupListPage() {
     }
   };
 
-  const loadMembers = async (groupId: number) => {
+  const loadMembers = async (groupId: string) => {
     setMemberLoading(true);
     try {
       setMembers(await listGroupMembers(groupId, includeSubgroups));
@@ -371,7 +370,12 @@ export default function GroupListPage() {
   ];
 
   return (
-    <div className="group-console">
+    <PageContainer
+      className="uc-page-container uc-page-container-full"
+      title="组织分组"
+      subTitle="维护组织树、成员关系和分组角色映射"
+    >
+      <div className="group-console">
       <aside className="group-console-sidebar">
         <div className="group-search">
           <Input.Search
@@ -400,7 +404,7 @@ export default function GroupListPage() {
               defaultExpandAll
               selectedKeys={selectedGroupId ? [String(selectedGroupId)] : []}
               treeData={treeData}
-              onSelect={(keys) => keys.length && setSelectedGroupId(Number(keys[0]))}
+              onSelect={(keys) => keys.length && setSelectedGroupId(String(keys[0]))}
             />
           ) : (
             <Empty
@@ -662,7 +666,7 @@ export default function GroupListPage() {
         okButtonProps={{ disabled: selectedCandidateIds.length === 0 }}
         onOk={async () => {
           if (!selectedGroup) return;
-          await Promise.all(selectedCandidateIds.map((id) => addGroupMember(selectedGroup.id, Number(id))));
+          await Promise.all(selectedCandidateIds.map((id) => addGroupMember(selectedGroup.id, String(id))));
           message.success('成员已添加');
           setAddMemberOpen(false);
           await loadMembers(selectedGroup.id);
@@ -693,8 +697,8 @@ export default function GroupListPage() {
           }}
         />
       </Modal>
-    </div>
+      </div>
+    </PageContainer>
   );
 }
 
-const recordDash = '-';

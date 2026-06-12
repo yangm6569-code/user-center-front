@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { history, useParams } from '@umijs/max';
+import { history, useParams } from 'umi';
 import {
+  PageContainer,
   ModalForm,
   ProFormDateTimePicker,
   ProFormDigit,
@@ -38,12 +39,12 @@ import {
   assignUserRole,
   createRole,
   listRoles,
-} from '@/modules/authorization/service';
+} from '@/services/authorization';
 import {
   getApplication,
   rotateApplicationSecret,
   updateApplication,
-} from './service';
+} from '@/services/applications';
 
 const appTypeOptions = [
   { label: 'Web', value: 'WEB' },
@@ -62,7 +63,7 @@ function joinLines(values?: string[]) {
 
 export default function ApplicationDetailPage() {
   const params = useParams<{ id: string }>();
-  const appId = Number(params.id);
+  const appId = params.id || '';
   const [app, setApp] = useState<AccessApplication>();
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(false);
@@ -73,13 +74,13 @@ export default function ApplicationDetailPage() {
   const [secret, setSecret] = useState<RotatedSecret>();
 
   const load = async () => {
-    if (!Number.isFinite(appId)) return;
+    if (!appId) return;
     setLoading(true);
     try {
       const [appData, roleData] = await Promise.all([getApplication(appId), listRoles()]);
       setApp(appData);
       setRoles(
-        roleData.filter((item) => item.scope === 'APPLICATION' && item.applicationId === appId),
+        roleData.filter((item: Role) => item.scope === 'APPLICATION' && item.applicationId === appId),
       );
     } finally {
       setLoading(false);
@@ -134,31 +135,29 @@ export default function ApplicationDetailPage() {
 
   if (!loading && !app) {
     return (
-      <div className="uc-page">
+      <PageContainer
+        className="uc-page-container"
+        title="应用详情"
+        subTitle="当前应用不存在或已被删除"
+      >
+        <div className="uc-page">
         <Button icon={<ArrowLeftOutlined />} onClick={() => history.push('/applications')}>
           返回应用列表
         </Button>
         <div className="group-empty-panel">
           <Empty description="应用不存在" />
         </div>
-      </div>
+        </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="app-detail-page">
-      <div className="app-detail-header">
-        <div>
-          <Typography.Text className="app-detail-breadcrumb">
-            应用接入 / 应用详情
-          </Typography.Text>
-          <Space size={10} wrap align="center">
-            <Typography.Title level={2}>{app?.name || '-'}</Typography.Title>
-            <Tag>{appTypeOptions.find((item) => item.value === app?.appType)?.label || app?.appType}</Tag>
-            {app && <StatusTag value={app.status} />}
-          </Space>
-          <Typography.Text type="secondary">{app?.clientId || '-'}</Typography.Text>
-        </div>
+    <PageContainer
+      className="uc-page-container"
+      title={app?.name || '应用详情'}
+      subTitle={app?.clientId || '-'}
+      extra={(
         <Space wrap>
           <Button icon={<ArrowLeftOutlined />} onClick={() => history.push('/applications')}>
             返回
@@ -185,8 +184,9 @@ export default function ApplicationDetailPage() {
             编辑设置
           </Button>
         </Space>
-      </div>
-
+      )}
+    >
+      <div className="app-detail-page">
       <Tabs
         className="app-detail-tabs"
         items={[
@@ -440,6 +440,7 @@ export default function ApplicationDetailPage() {
           {secret?.clientSecret}
         </Typography.Paragraph>
       </Modal>
-    </div>
+      </div>
+    </PageContainer>
   );
 }

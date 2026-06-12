@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { history } from '@umijs/max';
-import { ModalForm, ProFormDigit, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
+import { history } from 'umi';
+import { ModalForm, PageContainer, ProFormDigit, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Card, Col, Modal, Row, Space, Tag, Typography, message } from 'antd';
 import { FileSearchOutlined, KeyOutlined, PlusOutlined } from '@ant-design/icons';
-import PageHeader from '@/components/PageHeader';
 import StatCard from '@/components/StatCard';
 import StatusTag from '@/components/StatusTag';
 import type { AccessApplication, RotatedSecret } from '@/types/api';
-import { createApplication, listApplications, rotateApplicationSecret } from './service';
+import { createApplication, listApplications, rotateApplicationSecret } from '@/services/applications';
 
 const appTypeOptions = [
   { label: 'Web', value: 'WEB' },
@@ -123,12 +122,13 @@ export default function ApplicationListPage() {
   ];
 
   return (
-    <div className="uc-page">
-      <PageHeader
-        title="应用接入"
-        description="维护接入应用、客户端标识、回调地址和密钥生命周期"
-        extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>新建应用</Button>}
-      />
+    <PageContainer
+      className="uc-page-container"
+      title="应用接入"
+      subTitle="维护接入应用、客户端标识、回调地址和密钥生命周期"
+      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>新建应用</Button>}
+    >
+      <div className="uc-page">
 
       <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
         <Col xs={24} sm={12} lg={6}><StatCard label="接入应用" value={apps.length} tone="purple" /></Col>
@@ -193,6 +193,7 @@ export default function ApplicationListPage() {
           {secret?.clientSecret}
         </Typography.Paragraph>
       </Modal>
-    </div>
+      </div>
+    </PageContainer>
   );
 }

@@ -1,10 +1,11 @@
 # 用户中台前端
 
-基于 Umi Max、React、TypeScript、Ant Design、Ant Design Pro Components 实现的用户中台管理端。界面风格参考 `https://design.ai.source.ts.scysn.cn`，采用左侧导航、顶部工具栏、灰白工作区、紫色主色的中后台布局。
+基于 Umi、React、TypeScript、Ant Design、Ant Design Pro Components 实现的用户中台管理端。界面风格参考 `https://design.ai.source.ts.scysn.cn`，采用左侧导航、顶部工具栏、灰白工作区、紫色主色的中后台布局。
 
 ## 技术栈
 
-- Umi Max 4
+- Umi 4
+- @umijs/plugins
 - React 18
 - TypeScript
 - Ant Design 5
@@ -33,28 +34,34 @@ npm run dev
 ## 模块划分
 
 ```text
+config
+├── config.ts               # Umi 配置入口
+└── routes.ts               # 路由、菜单名称和图标配置
 src
 ├── app.tsx                 # Umi 运行时配置、请求拦截、布局配置
 ├── access.ts               # 页面访问控制
 ├── global.less             # 全局主题与布局样式
 ├── components              # 通用组件
-│   ├── PageHeader.tsx
-│   ├── StatCard.tsx
-│   ├── StatusTag.tsx
-│   └── NotFoundPage.tsx
-├── modules
-│   ├── auth                # 登录认证
-│   ├── dashboard           # 工作台
-│   ├── users               # 用户账号
-│   ├── groups              # 组织分组
-│   ├── applications        # 应用接入
-│   ├── authorization       # 角色与权限
-│   └── audit               # 审计日志
-├── services
+├── pages                   # 页面与路由组件
+│   ├── login
+│   ├── dashboard
+│   ├── identity
+│   ├── applications
+│   ├── authorization
+│   ├── audit
+│   └── 404.tsx
+├── services                # 后端接口服务
 │   ├── http.ts             # 后端 Result<T> 统一解包
-│   └── token.ts            # token 本地存储
-└── types
-    └── api.ts              # 后端接口类型定义
+│   ├── auth.ts
+│   ├── users.ts
+│   ├── groups.ts
+│   ├── applications.ts
+│   ├── authorization.ts
+│   └── audit.ts
+├── types
+│   └── api.ts              # 后端接口类型定义
+└── utils
+    └── token.ts            # token 本地存储
 ```
 
 ## 已接入页面

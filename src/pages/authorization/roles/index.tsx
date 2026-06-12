@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ModalForm, ProFormDateTimePicker, ProFormDigit, ProFormText, ProFormTextArea, ProTable } from '@ant-design/pro-components';
+import { ModalForm, PageContainer, ProFormDateTimePicker, ProFormDigit, ProFormText, ProFormTextArea, ProTable } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Button, Card, Col, Row, Space, Tag, message } from 'antd';
 import { PlusOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons';
-import PageHeader from '@/components/PageHeader';
 import StatCard from '@/components/StatCard';
 import type { Role } from '@/types/api';
-import { assignGroupRole, assignUserRole, createRole, listRoles } from './service';
+import { assignGroupRole, assignUserRole, createRole, listRoles } from '@/services/authorization';
 
 export default function RoleListPage() {
   const [roles, setRoles] = useState<Role[]>([]);
@@ -19,7 +18,7 @@ export default function RoleListPage() {
     setLoading(true);
     try {
       const roleData = await listRoles();
-      setRoles(roleData.filter((item) => item.scope === 'PLATFORM'));
+      setRoles(roleData.filter((item: Role) => item.scope === 'PLATFORM'));
     } finally {
       setLoading(false);
     }
@@ -59,12 +58,13 @@ export default function RoleListPage() {
   ];
 
   return (
-    <div className="uc-page">
-      <PageHeader
-        title="平台角色管理"
-        description="维护用户中台的平台级管理角色，并绑定到用户或分组"
-        extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>新建平台角色</Button>}
-      />
+    <PageContainer
+      className="uc-page-container"
+      title="平台角色管理"
+      subTitle="维护用户中台的平台级管理角色，并绑定到用户或分组"
+      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>新建平台角色</Button>}
+    >
+      <div className="uc-page">
 
       <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
         <Col xs={24} sm={12} lg={8}><StatCard label="平台角色总数" value={roles.length} tone="purple" /></Col>
@@ -141,6 +141,7 @@ export default function RoleListPage() {
       >
         <ProFormDigit name="groupId" label="分组 ID" min={1} fieldProps={{ precision: 0 }} rules={[{ required: true }]} />
       </ModalForm>
-    </div>
+      </div>
+    </PageContainer>
   );
 }

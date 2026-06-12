@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  PageContainer,
   ProForm,
   ProFormDigit,
   ProFormSelect,
@@ -9,11 +10,10 @@ import {
 } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
 import { Card, Col, Row, Tabs, message } from 'antd';
-import PageHeader from '@/components/PageHeader';
 import StatCard from '@/components/StatCard';
 import StatusTag from '@/components/StatusTag';
 import type { AccessApplication, Permission, Role } from '@/types/api';
-import { listApplications } from '@/modules/applications/service';
+import { listApplications } from '@/services/applications';
 import {
   createPermission,
   createPolicy,
@@ -21,7 +21,7 @@ import {
   getCurrentEffectivePermission,
   getUserEffectivePermission,
   listRoles,
-} from './service';
+} from '@/services/authorization';
 
 const resourceTypeOptions = [
   { label: '菜单', value: 'MENU' },
@@ -71,11 +71,12 @@ export default function PermissionPage() {
   ];
 
   return (
-    <div className="uc-page">
-      <PageHeader
-        title="资源权限"
-        description="维护资源、策略和角色权限，并查看用户最终权限"
-      />
+    <PageContainer
+      className="uc-page-container"
+      title="资源权限"
+      subTitle="维护资源、策略和角色权限，并查看用户最终权限"
+    >
+      <div className="uc-page">
 
       <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
         <Col xs={24} sm={12} lg={6}><StatCard label="接入应用" value={apps.length} tone="blue" /></Col>
@@ -210,6 +211,7 @@ export default function PermissionPage() {
           ]}
         />
       </Card>
-    </div>
+      </div>
+    </PageContainer>
   );
 }

@@ -1,9 +1,11 @@
-import { history } from '@umijs/max';
+import { history } from 'umi';
 import { Button, Result } from 'antd';
+import { PageContainer } from '@ant-design/pro-components';
 
 export default function NotFoundPage() {
   return (
-    <div className="uc-page">
+    <PageContainer className="uc-page-container" title={false}>
+      <div className="uc-page">
       <Result
         status="404"
         title="页面未找到"
@@ -14,6 +16,7 @@ export default function NotFoundPage() {
           </Button>
         }
       />
-    </div>
+      </div>
+    </PageContainer>
   );
 }

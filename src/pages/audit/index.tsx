@@ -1,10 +1,9 @@
-import { Tabs } from 'antd';
+﻿import { Tabs } from 'antd';
 import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
-import PageHeader from '@/components/PageHeader';
+import { PageContainer, ProTable } from '@ant-design/pro-components';
 import StatusTag from '@/components/StatusTag';
 import type { AuditEvent } from '@/types/api';
-import { pageAdminEvents, pageLoginEvents, pagePermissionEvents, pageTokenEvents } from './service';
+import { pageAdminEvents, pageLoginEvents, pagePermissionEvents, pageTokenEvents } from '@/services/audit';
 
 const columns: ProColumns<AuditEvent>[] = [
   { title: '事件类型', dataIndex: 'eventType', width: 180 },
@@ -47,21 +46,23 @@ function AuditTable({ loader }: { loader: typeof pageLoginEvents }) {
 
 export default function AuditPage() {
   return (
-    <div className="uc-page">
-      <PageHeader
-        title="审计中心"
-        description="查看登录、Token、后台管理和权限变更事件"
-      />
+    <PageContainer
+      className="uc-page-container"
+      title="审计中心"
+      subTitle="查看登录、Token、后台管理和权限变更事件"
+    >
+      <div className="uc-page">
       <Tabs
         className="uc-card"
         style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}
         items={[
-          { key: 'login', label: '登录审计', children: <AuditTable loader={pageLoginEvents} /> },
-          { key: 'token', label: 'Token 审计', children: <AuditTable loader={pageTokenEvents} /> },
-          { key: 'admin', label: '管理审计', children: <AuditTable loader={pageAdminEvents} /> },
-          { key: 'permission', label: '权限审计', children: <AuditTable loader={pagePermissionEvents} /> },
+          { key: 'login', label: '鐧诲綍瀹¤', children: <AuditTable loader={pageLoginEvents} /> },
+          { key: 'token', label: 'Token 瀹¤', children: <AuditTable loader={pageTokenEvents} /> },
+          { key: 'admin', label: '绠＄悊瀹¤', children: <AuditTable loader={pageAdminEvents} /> },
+          { key: 'permission', label: '鏉冮檺瀹¤', children: <AuditTable loader={pagePermissionEvents} /> },
         ]}
       />
-    </div>
+      </div>
+    </PageContainer>
   );
 }

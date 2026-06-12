@@ -1,7 +1,15 @@
-import { defineConfig } from '@umijs/max';
+import { defineConfig } from 'umi';
 import routes from './routes';
 
 export default defineConfig({
+  plugins: [
+    '@umijs/plugins/dist/antd',
+    '@umijs/plugins/dist/access',
+    '@umijs/plugins/dist/initial-state',
+    '@umijs/plugins/dist/model',
+    '@umijs/plugins/dist/request',
+    '@umijs/plugins/dist/layout',
+  ],
   antd: {},
   access: {},
   model: {},
@@ -17,16 +25,26 @@ export default defineConfig({
   title: '用户中台',
   proxy: {
     '/api': {
-      target: 'http://localhost:8081',
+      target: 'http://b6e1e00.r22.cpolar.top',
       changeOrigin: true,
     },
   },
   theme: {
     token: {
-      colorPrimary: '#7c3aed',
+      colorPrimary: '#1677ff',
+      colorInfo: '#1677ff',
+      colorSuccess: '#52c41a',
+      colorWarning: '#faad14',
+      colorError: '#ff4d4f',
+      colorTextBase: '#0b1b44',
+      colorTextSecondary: '#5f6f8f',
+      colorBorder: '#e5eaf0',
+      colorBgLayout: '#f5f7fa',
+      colorBgContainer: '#ffffff',
       borderRadius: 8,
-      colorBgLayout: '#f6f7fb',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif',
+      borderRadiusLG: 12,
+      boxShadow: '0 2px 8px rgba(23, 119, 255, 0.08)',
+      fontFamily: '"Source Han Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
     },
     components: {
       Layout: {
@@ -34,10 +52,16 @@ export default defineConfig({
         siderBg: '#ffffff',
       },
       Card: {
-        borderRadiusLG: 8,
+        borderRadiusLG: 12,
+        paddingLG: 20,
       },
       Button: {
         borderRadius: 8,
+      },
+      Table: {
+        headerBg: '#f8fbff',
+        headerColor: '#5f6f8f',
+        rowHoverBg: '#f5f9ff',
       },
     },
   },

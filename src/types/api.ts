@@ -1,8 +1,10 @@
 export type ApiResult<T> = {
-  success: boolean;
+  success?: boolean;
+  code?: string;
   data?: T;
-  errorCode: number;
+  errorCode?: number;
   message: string;
+  traceId?: string;
   error?: {
     detail?: string;
     title?: string;
@@ -31,7 +33,7 @@ export type AuditCategory = 'LOGIN' | 'TOKEN' | 'USER' | 'PERMISSION' | 'ADMIN' 
 export type AuditResult = 'SUCCESS' | 'FAILURE';
 
 export type UserAccount = {
-  id: number;
+  id: string;
   username: string;
   email?: string;
   phone?: string;
@@ -52,20 +54,20 @@ export type UserAccount = {
 };
 
 export type Role = {
-  id: number;
+  id: string;
   code: string;
   name: string;
   description?: string;
   scope: RoleScope;
-  applicationId?: number;
+  applicationId?: string;
   clientId?: string;
 };
 
 export type Permission = {
-  id: number;
-  roleId: number;
+  id: string;
+  roleId: string;
   roleCode: string;
-  resourceId: number;
+  resourceId: string;
   resourceCode: string;
   clientId: string;
   scope: string;
@@ -91,11 +93,11 @@ export type CurrentUser = {
 };
 
 export type Group = {
-  id: number;
+  id: string;
   code: string;
   name: string;
   groupType: GroupType;
-  parentId?: number;
+  parentId?: string;
   path: string;
 };
 
@@ -105,7 +107,7 @@ export type GroupTree = Group & {
 
 export type GroupRoleBinding = {
   role: Role;
-  sourceGroupId: number;
+  sourceGroupId: string;
   sourceGroupCode: string;
   sourceGroupName: string;
   sourceGroupPath: string;
@@ -113,7 +115,7 @@ export type GroupRoleBinding = {
 };
 
 export type GroupRoleSummary = {
-  groupId: number;
+  groupId: string;
   directRoles: GroupRoleBinding[];
   inheritedRoles: GroupRoleBinding[];
 };
@@ -131,7 +133,7 @@ export type UserRoleBinding = {
 };
 
 export type UserAuthorizationDetail = {
-  userId: number;
+  userId: string;
   groups: Group[];
   directRoles: UserRoleBinding[];
   groupRoles: UserRoleBinding[];
@@ -140,7 +142,7 @@ export type UserAuthorizationDetail = {
 };
 
 export type AccessApplication = {
-  id: number;
+  id: string;
   clientId: string;
   name: string;
   appType: ApplicationType;
@@ -155,14 +157,14 @@ export type AccessApplication = {
 };
 
 export type RotatedSecret = {
-  applicationId: number;
+  applicationId: string;
   clientId: string;
   secretVersion: number;
   clientSecret: string;
 };
 
 export type LoginSession = {
-  id: number;
+  id: string;
   clientId?: string;
   status: SessionStatus;
   ip?: string;
@@ -173,11 +175,11 @@ export type LoginSession = {
 };
 
 export type AuditEvent = {
-  id: number;
+  id: string;
   category: AuditCategory;
   eventType: string;
-  actorId?: number;
-  targetId?: number;
+  actorId?: string;
+  targetId?: string;
   clientId?: string;
   ip?: string;
   userAgent?: string;

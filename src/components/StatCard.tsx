@@ -1,11 +1,18 @@
 import type { ReactNode } from 'react';
 import { Card } from 'antd';
+import {
+  AppstoreOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 
 type StatCardProps = {
   label: string;
   value: ReactNode;
   trend?: ReactNode;
   tone?: 'default' | 'green' | 'red' | 'orange' | 'purple' | 'blue';
+  icon?: ReactNode;
 };
 
 const toneColor: Record<NonNullable<StatCardProps['tone']>, string> = {
@@ -17,14 +24,30 @@ const toneColor: Record<NonNullable<StatCardProps['tone']>, string> = {
   blue: '#2563eb',
 };
 
-export default function StatCard({ label, value, trend, tone = 'default' }: StatCardProps) {
+const fallbackIcon: Record<NonNullable<StatCardProps['tone']>, ReactNode> = {
+  default: <AppstoreOutlined />,
+  green: <SafetyCertificateOutlined />,
+  red: <SafetyCertificateOutlined />,
+  orange: <AppstoreOutlined />,
+  purple: <UserOutlined />,
+  blue: <TeamOutlined />,
+};
+
+export default function StatCard({ label, value, trend, tone = 'default', icon }: StatCardProps) {
   return (
-    <Card className="uc-stat-card" styles={{ body: { padding: 16 } }}>
-      <div className="uc-stat-label">{label}</div>
-      <div className="uc-stat-value" style={{ color: toneColor[tone] }}>
-        {value}
+    <Card className="uc-stat-card" styles={{ body: { padding: 18 } }}>
+      <div className="uc-stat-head">
+        <div>
+          <div className="uc-stat-label">{label}</div>
+          <div className="uc-stat-value" style={{ color: toneColor[tone] }}>
+            {value}
+          </div>
+        </div>
+        <div className="uc-stat-icon" style={{ color: toneColor[tone] }}>
+          {icon || fallbackIcon[tone]}
+        </div>
       </div>
-      {trend ? <div style={{ color: '#6b7280', fontSize: 12, marginTop: 6 }}>{trend}</div> : null}
+      {trend ? <div className="uc-stat-trend">{trend}</div> : null}
     </Card>
   );
 }

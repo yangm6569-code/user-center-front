@@ -8,7 +8,7 @@ type PageHeaderProps = {
 
 export default function PageHeader({ title, description, extra }: PageHeaderProps) {
   return (
-    <div className="uc-page-title" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
+    <div className="uc-page-title">
       <div>
         <h1>{title}</h1>
         {description ? <p>{description}</p> : null}

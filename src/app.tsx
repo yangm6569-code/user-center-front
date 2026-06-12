@@ -1,14 +1,16 @@
-import { history, RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
-import { Avatar, Dropdown, message, Space } from 'antd';
+import { history, RequestConfig, RunTimeLayoutConfig } from 'umi';
+import { Avatar, Badge, Dropdown, message, Space, Tooltip } from 'antd';
 import {
+  BellOutlined,
   LogoutOutlined,
   SafetyCertificateOutlined,
+  SearchOutlined,
   SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import type { CurrentUser } from '@/types/api';
-import { clearLoginToken, getAccessToken } from '@/services/token';
-import { currentUser, logout } from '@/modules/auth/service';
+import { clearLoginToken, getAccessToken } from '@/utils/token';
+import { currentUser, logout } from '@/services/auth';
 
 const loginPath = '/login';
 
@@ -73,35 +75,50 @@ export const request: RequestConfig = {
 
 export const layout: RunTimeLayoutConfig = ({ initialState }) => ({
   title: '用户中台',
-  logo: <SafetyCertificateOutlined style={{ color: '#7c3aed', fontSize: 22 }} />,
+  logo: (
+    <span className="uc-brand-mark">
+      <SafetyCertificateOutlined />
+    </span>
+  ),
   menu: {
     locale: false,
   },
-  layout: 'mix',
+  layout: 'side',
   splitMenus: false,
   fixedHeader: true,
   fixSiderbar: true,
-  siderWidth: 248,
+  siderWidth: 220,
   contentStyle: {
     padding: 0,
-    background: '#f6f7fb',
+    background: '#f5f7fa',
   },
+  className: 'uc-pro-layout',
   token: {
     header: {
       colorBgHeader: '#ffffff',
-      colorHeaderTitle: '#111827',
-      colorTextMenu: '#4b5563',
-      colorTextMenuSelected: '#7c3aed',
-      colorBgMenuItemSelected: '#f3e8ff',
-      heightLayoutHeader: 56,
+      colorHeaderTitle: '#0b1b44',
+      colorTextMenu: '#5f6f8f',
+      colorTextMenuSelected: '#1677ff',
+      colorBgMenuItemSelected: '#eef5ff',
+      heightLayoutHeader: 64,
     },
     sider: {
       colorMenuBackground: '#ffffff',
-      colorTextMenu: '#4b5563',
-      colorTextMenuSelected: '#7c3aed',
-      colorBgMenuItemSelected: '#f3e8ff',
+      colorTextMenu: '#0b1b44',
+      colorTextMenuSelected: '#1677ff',
+      colorBgMenuItemSelected: '#eef5ff',
     },
   },
+  actionsRender: () => [
+    <Tooltip title="搜索" key="search">
+      <SearchOutlined className="uc-header-action" />
+    </Tooltip>,
+    <Tooltip title="通知" key="notice">
+      <Badge count={12} size="small">
+        <BellOutlined className="uc-header-action" />
+      </Badge>
+    </Tooltip>,
+  ],
   onPageChange: () => {
     if (!initialState?.currentUser && !getAccessToken() && history.location.pathname !== loginPath) {
       history.push(loginPath);

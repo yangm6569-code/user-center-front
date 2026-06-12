@@ -2,7 +2,7 @@ const routes = [
   {
     path: '/login',
     layout: false,
-    component: '@/modules/auth/LoginPage',
+    component: '@/pages/login',
   },
   {
     path: '/',
@@ -12,7 +12,7 @@ const routes = [
     name: '工作台',
     path: '/dashboard',
     icon: 'DashboardOutlined',
-    component: '@/modules/dashboard/DashboardPage',
+    component: '@/pages/dashboard',
   },
   {
     name: '身份管理',
@@ -22,12 +22,12 @@ const routes = [
       {
         name: '用户账号',
         path: '/identity/users',
-        component: '@/modules/users/UserListPage',
+        component: '@/pages/identity/users',
       },
       {
         name: '组织分组',
         path: '/identity/groups',
-        component: '@/modules/groups/GroupListPage',
+        component: '@/pages/identity/groups',
       },
     ],
   },
@@ -35,12 +35,12 @@ const routes = [
     name: '应用接入',
     path: '/applications',
     icon: 'AppstoreOutlined',
-    component: '@/modules/applications/ApplicationListPage',
+    component: '@/pages/applications',
   },
   {
     path: '/applications/:id',
     hideInMenu: true,
-    component: '@/modules/applications/ApplicationDetailPage',
+    component: '@/pages/applications/[id]',
   },
   {
     name: '授权中心',
@@ -50,12 +50,12 @@ const routes = [
       {
         name: '平台角色',
         path: '/authorization/roles',
-        component: '@/modules/authorization/RoleListPage',
+        component: '@/pages/authorization/roles',
       },
       {
         name: '资源权限',
         path: '/authorization/permissions',
-        component: '@/modules/authorization/PermissionPage',
+        component: '@/pages/authorization/permissions',
       },
     ],
   },
@@ -63,11 +63,11 @@ const routes = [
     name: '审计中心',
     path: '/audit',
     icon: 'AuditOutlined',
-    component: '@/modules/audit/AuditPage',
+    component: '@/pages/audit',
   },
   {
     path: '*',
-    component: '@/components/NotFoundPage',
+    component: '@/pages/404',
   },
 ];
 
