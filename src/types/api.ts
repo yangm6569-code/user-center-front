@@ -25,7 +25,7 @@ export type ApplicationType = 'WEB' | 'MOBILE' | 'SERVICE' | 'THIRD_PARTY';
 export type ApplicationStatus = 'ACTIVE' | 'DISABLED';
 export type RoleScope = 'PLATFORM' | 'APPLICATION';
 export type GroupType = 'ORGANIZATION' | 'POSITION' | 'EXTERNAL' | 'CUSTOM';
-export type ResourceType = 'MENU' | 'API' | 'DATA' | 'REPORT';
+export type ResourceType = 'MENU' | 'PAGE' | 'BUTTON' | 'API' | 'DATA' | 'REPORT';
 export type PolicyType = 'ABAC' | 'TIME' | 'IP' | 'COMPOSITE';
 export type PermissionEffect = 'ALLOW' | 'DENY';
 export type SessionStatus = 'ACTIVE' | 'REVOKED' | 'EXPIRED';
@@ -44,6 +44,7 @@ export type UserAccount = {
   factoryCode?: string;
   departmentCode?: string;
   positionCode?: string;
+  orgUnitIds: string[];
   emailVerified: boolean;
   lockedUntil?: string;
   freezeUntil?: string;
@@ -61,10 +62,13 @@ export type Role = {
   scope: RoleScope;
   applicationId?: string;
   clientId?: string;
+  permissionIds: string[];
 };
 
 export type Permission = {
   id: string;
+  permissionCode?: string;
+  permissionName?: string;
   roleId: string;
   roleCode: string;
   resourceId: string;
@@ -73,6 +77,18 @@ export type Permission = {
   scope: string;
   policyId?: number;
   effect: PermissionEffect;
+};
+
+export type AppResource = {
+  id: string;
+  applicationId: string;
+  resourceCode: string;
+  name: string;
+  resourceType: ResourceType;
+  parentId?: string;
+  path?: string;
+  method?: string;
+  enabled: boolean;
 };
 
 export type LoginToken = {
@@ -123,7 +139,7 @@ export type GroupRoleSummary = {
 export type UserRoleBinding = {
   role: Role;
   source: 'USER' | 'GROUP';
-  sourceGroupId?: number;
+  sourceGroupId?: string;
   sourceGroupCode?: string;
   sourceGroupName?: string;
   sourceGroupPath?: string;
@@ -151,7 +167,6 @@ export type AccessApplication = {
   secretVersion: number;
   redirectUris: string[];
   logoutUris: string[];
-  allowedScopes: string[];
   accessTokenTtlSeconds: number;
   refreshTokenTtlSeconds: number;
 };

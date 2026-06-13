@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { history, useParams } from 'umi';
 import {
   PageContainer,
   ModalForm,
-  ProFormDateTimePicker,
   ProFormDigit,
+  ProFormList,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
-  ProTable,
 } from '@ant-design/pro-components';
-import type { ProColumns } from '@ant-design/pro-components';
 import {
   Button,
   Card,
@@ -27,19 +25,10 @@ import {
 import {
   ArrowLeftOutlined,
   KeyOutlined,
-  PlusOutlined,
   ReloadOutlined,
-  TeamOutlined,
-  UserAddOutlined,
 } from '@ant-design/icons';
 import StatusTag from '@/components/StatusTag';
-import type { AccessApplication, Role, RotatedSecret } from '@/types/api';
-import {
-  assignGroupRole,
-  assignUserRole,
-  createRole,
-  listRoles,
-} from '@/services/authorization';
+import type { AccessApplication, RotatedSecret } from '@/types/api';
 import {
   getApplication,
   rotateApplicationSecret,
@@ -53,35 +42,45 @@ const appTypeOptions = [
   { label: '第三方', value: 'THIRD_PARTY' },
 ];
 
-function splitLines(value?: string) {
-  return value?.split(/\n|,/).map((item) => item.trim()).filter(Boolean) || [];
+type UriFormItem = string | { value?: string };
+
+function normalizeUriList(value?: string | UriFormItem[]) {
+  const items = Array.isArray(value)
+    ? value.map((item) => (typeof item === 'string' ? item : item?.value))
+    : value?.split(/\n|,/);
+  return Array.from(new Set((items || []).map((item) => item?.trim()).filter(Boolean))) as string[];
 }
 
-function joinLines(values?: string[]) {
-  return values?.join('\n') || '';
+function toUriItems(values?: string[]) {
+  return (values || []).map((value) => ({ value }));
+}
+
+async function validateHttpUrl(_: unknown, value?: string) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      throw new Error();
+    }
+  } catch {
+    throw new Error('请输入 http 或 https 开头的完整地址');
+  }
 }
 
 export default function ApplicationDetailPage() {
   const params = useParams<{ id: string }>();
   const appId = params.id || '';
   const [app, setApp] = useState<AccessApplication>();
-  const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [createRoleOpen, setCreateRoleOpen] = useState(false);
-  const [userRole, setUserRole] = useState<Role>();
-  const [groupRole, setGroupRole] = useState<Role>();
   const [secret, setSecret] = useState<RotatedSecret>();
 
   const load = async () => {
     if (!appId) return;
     setLoading(true);
     try {
-      const [appData, roleData] = await Promise.all([getApplication(appId), listRoles()]);
+      const appData = await getApplication(appId);
       setApp(appData);
-      setRoles(
-        roleData.filter((item: Role) => item.scope === 'APPLICATION' && item.applicationId === appId),
-      );
     } finally {
       setLoading(false);
     }
@@ -90,48 +89,6 @@ export default function ApplicationDetailPage() {
   useEffect(() => {
     load();
   }, [appId]);
-
-  const clientScopeRows = useMemo(
-    () => (app?.allowedScopes || []).map((scope) => ({
-      scope,
-      category: scope === 'offline_access' ? '可选' : '允许',
-      claim: scope === 'profile' ? '基础资料' : scope === 'email' ? '邮箱' : '-',
-    })),
-    [app?.allowedScopes],
-  );
-
-  const roleColumns: ProColumns<Role>[] = [
-    {
-      title: '角色',
-      dataIndex: 'name',
-      render: (_, record) => (
-        <Space direction="vertical" size={0}>
-          <strong>{record.name}</strong>
-          <Typography.Text type="secondary">{record.code}</Typography.Text>
-        </Space>
-      ),
-    },
-    {
-      title: '范围',
-      dataIndex: 'scope',
-      width: 110,
-      render: () => <Tag color="blue">应用</Tag>,
-    },
-    { title: '描述', dataIndex: 'description', ellipsis: true, renderText: (value) => value || '-' },
-    {
-      title: '操作',
-      valueType: 'option',
-      width: 220,
-      render: (_, record) => [
-        <Button key="user" type="link" icon={<UserAddOutlined />} onClick={() => setUserRole(record)}>
-          绑定用户
-        </Button>,
-        <Button key="group" type="link" icon={<TeamOutlined />} onClick={() => setGroupRole(record)}>
-          绑定分组
-        </Button>,
-      ],
-    },
-  ];
 
   if (!loading && !app) {
     return (
@@ -241,50 +198,6 @@ export default function ApplicationDetailPage() {
             ),
           },
           {
-            key: 'roles',
-            label: `角色 (${roles.length})`,
-            children: (
-              <Card className="uc-card uc-compact-table" styles={{ body: { padding: 0 } }}>
-                <ProTable<Role>
-                  rowKey="id"
-                  loading={loading}
-                  columns={roleColumns}
-                  dataSource={roles}
-                  search={false}
-                  options={{
-                    reload: load,
-                  }}
-                  toolBarRender={() => [
-                    <Button key="create" type="primary" icon={<PlusOutlined />} onClick={() => setCreateRoleOpen(true)}>
-                      创建角色
-                    </Button>,
-                  ]}
-                  pagination={{ pageSize: 10 }}
-                />
-              </Card>
-            ),
-          },
-          {
-            key: 'scopes',
-            label: `客户端范围 (${clientScopeRows.length})`,
-            children: (
-              <Card className="uc-card uc-compact-table" styles={{ body: { padding: 0 } }}>
-                <ProTable
-                  rowKey="scope"
-                  dataSource={clientScopeRows}
-                  search={false}
-                  options={false}
-                  pagination={false}
-                  columns={[
-                    { title: 'Scope', dataIndex: 'scope' },
-                    { title: '类型', dataIndex: 'category', width: 120, render: (_, record: any) => <Tag>{record.category}</Tag> },
-                    { title: 'Token Claim', dataIndex: 'claim', width: 180 },
-                  ]}
-                />
-              </Card>
-            ),
-          },
-          {
             key: 'sessions',
             label: '会话',
             children: (
@@ -303,12 +216,6 @@ export default function ApplicationDetailPage() {
                     <Switch checked={app?.status === 'ACTIVE'} disabled />
                   </Descriptions.Item>
                   <Descriptions.Item label="Client ID">{app?.clientId || '-'}</Descriptions.Item>
-                  <Descriptions.Item label="允许 Scope" span={2}>
-                    <Space wrap>
-                      {(app?.allowedScopes || []).map((scope) => <Tag key={scope}>{scope}</Tag>)}
-                      {!app?.allowedScopes.length && '-'}
-                    </Space>
-                  </Descriptions.Item>
                 </Descriptions>
               </Card>
             ),
@@ -325,9 +232,8 @@ export default function ApplicationDetailPage() {
           appType: app?.appType,
           ownerDept: app?.ownerDept,
           status: app?.status,
-          redirectUris: joinLines(app?.redirectUris),
-          logoutUris: joinLines(app?.logoutUris),
-          allowedScopes: joinLines(app?.allowedScopes),
+          redirectUris: toUriItems(app?.redirectUris),
+          logoutUris: toUriItems(app?.logoutUris),
           accessTokenTtlSeconds: app?.accessTokenTtlSeconds,
           refreshTokenTtlSeconds: app?.refreshTokenTtlSeconds,
         }}
@@ -339,9 +245,8 @@ export default function ApplicationDetailPage() {
             appType: values.appType,
             ownerDept: values.ownerDept,
             status: values.status,
-            redirectUris: splitLines(values.redirectUris),
-            logoutUris: splitLines(values.logoutUris),
-            allowedScopes: splitLines(values.allowedScopes),
+            redirectUris: normalizeUriList(values.redirectUris),
+            logoutUris: normalizeUriList(values.logoutUris),
             accessTokenTtlSeconds: values.accessTokenTtlSeconds,
             refreshTokenTtlSeconds: values.refreshTokenTtlSeconds,
           });
@@ -362,71 +267,34 @@ export default function ApplicationDetailPage() {
           ]}
         />
         <ProFormText name="ownerDept" label="归属部门" />
-        <ProFormTextArea name="redirectUris" label="回调地址" placeholder="多项用换行或逗号分隔" />
-        <ProFormTextArea name="logoutUris" label="退出回调" placeholder="多项用换行或逗号分隔" />
-        <ProFormTextArea name="allowedScopes" label="客户端范围" placeholder="profile&#10;email&#10;user-center" />
+        <ProFormList
+          name="redirectUris"
+          label="回调地址"
+          creatorButtonProps={{ creatorButtonText: '添加回调地址' }}
+          copyIconProps={false}
+          min={0}
+        >
+          <ProFormText
+            name="value"
+            placeholder="http://localhost:8000/sso/callback"
+            rules={[{ required: true, message: '请输入回调地址' }, { validator: validateHttpUrl }]}
+          />
+        </ProFormList>
+        <ProFormList
+          name="logoutUris"
+          label="退出回调"
+          creatorButtonProps={{ creatorButtonText: '添加退出回调' }}
+          copyIconProps={false}
+          min={0}
+        >
+          <ProFormText
+            name="value"
+            placeholder="http://localhost:8000/logout/callback"
+            rules={[{ validator: validateHttpUrl }]}
+          />
+        </ProFormList>
         <ProFormDigit name="accessTokenTtlSeconds" label="Access Token TTL" min={60} fieldProps={{ precision: 0 }} />
         <ProFormDigit name="refreshTokenTtlSeconds" label="Refresh Token TTL" min={600} fieldProps={{ precision: 0 }} />
-      </ModalForm>
-
-      <ModalForm
-        title={`创建角色${app ? ` - ${app.name}` : ''}`}
-        open={createRoleOpen}
-        modalProps={{ destroyOnClose: true, onCancel: () => setCreateRoleOpen(false) }}
-        onFinish={async (values) => {
-          if (!app) return false;
-          await createRole({
-            code: values.code,
-            name: values.name,
-            description: values.description,
-            scope: 'APPLICATION',
-            applicationId: app.id,
-          });
-          message.success('应用角色已创建');
-          setCreateRoleOpen(false);
-          load();
-          return true;
-        }}
-      >
-        <ProFormText name="code" label="角色编码" rules={[{ required: true }]} />
-        <ProFormText name="name" label="角色名称" rules={[{ required: true }]} />
-        <ProFormTextArea name="description" label="描述" />
-      </ModalForm>
-
-      <ModalForm
-        title={`绑定用户角色${userRole ? ` - ${userRole.name}` : ''}`}
-        open={Boolean(userRole)}
-        modalProps={{ destroyOnClose: true, onCancel: () => setUserRole(undefined) }}
-        onFinish={async (values) => {
-          if (!userRole) return false;
-          await assignUserRole(values.userId, {
-            roleId: userRole.id,
-            expiresAt: values.expiresAt,
-            reason: values.reason,
-          });
-          message.success('已绑定用户角色');
-          setUserRole(undefined);
-          return true;
-        }}
-      >
-        <ProFormDigit name="userId" label="用户 ID" min={1} fieldProps={{ precision: 0 }} rules={[{ required: true }]} />
-        <ProFormDateTimePicker name="expiresAt" label="过期时间" />
-        <ProFormTextArea name="reason" label="授权原因" />
-      </ModalForm>
-
-      <ModalForm
-        title={`绑定分组角色${groupRole ? ` - ${groupRole.name}` : ''}`}
-        open={Boolean(groupRole)}
-        modalProps={{ destroyOnClose: true, onCancel: () => setGroupRole(undefined) }}
-        onFinish={async (values) => {
-          if (!groupRole) return false;
-          await assignGroupRole(values.groupId, groupRole.id);
-          message.success('已绑定分组角色');
-          setGroupRole(undefined);
-          return true;
-        }}
-      >
-        <ProFormDigit name="groupId" label="分组 ID" min={1} fieldProps={{ precision: 0 }} rules={[{ required: true }]} />
       </ModalForm>
 
       <Modal

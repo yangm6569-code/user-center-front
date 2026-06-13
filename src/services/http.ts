@@ -23,6 +23,10 @@ export async function apiPut<T>(url: string, data?: unknown) {
   return unwrap<T>(await request<ApiResult<T>>(url, { method: 'PUT', data }));
 }
 
+export async function apiPatch<T>(url: string, data?: unknown) {
+  return unwrap<T>(await request<ApiResult<T>>(url, { method: 'PATCH', data }));
+}
+
 export async function apiDelete<T>(url: string, params?: Record<string, unknown>, data?: unknown) {
   return unwrap<T>(await request<ApiResult<T>>(url, { method: 'DELETE', params, data }));
 }

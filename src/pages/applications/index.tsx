@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { history } from 'umi';
-import { ModalForm, PageContainer, ProFormDigit, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
+import { ModalForm, PageContainer, ProFormDigit, ProFormList, ProFormSelect, ProFormText, ProTable } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
-import { Button, Card, Col, Modal, Row, Space, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, Modal, Row, Space, Typography, message } from 'antd';
 import { FileSearchOutlined, KeyOutlined, PlusOutlined } from '@ant-design/icons';
 import StatCard from '@/components/StatCard';
 import StatusTag from '@/components/StatusTag';
@@ -16,8 +16,25 @@ const appTypeOptions = [
   { label: '第三方', value: 'THIRD_PARTY' },
 ];
 
-function splitLines(value?: string) {
-  return value?.split(/\n|,/).map((item) => item.trim()).filter(Boolean) || [];
+type UriFormItem = string | { value?: string };
+
+function normalizeUriList(value?: string | UriFormItem[]) {
+  const items = Array.isArray(value)
+    ? value.map((item) => (typeof item === 'string' ? item : item?.value))
+    : value?.split(/\n|,/);
+  return Array.from(new Set((items || []).map((item) => item?.trim()).filter(Boolean))) as string[];
+}
+
+async function validateHttpUrl(_: unknown, value?: string) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      throw new Error();
+    }
+  } catch {
+    throw new Error('请输入 http 或 https 开头的完整地址');
+  }
 }
 
 export default function ApplicationListPage() {
@@ -65,15 +82,6 @@ export default function ApplicationListPage() {
     { title: '归属部门', dataIndex: 'ownerDept', width: 130, renderText: (value) => value || '-' },
     { title: '状态', dataIndex: 'status', width: 100, render: (_, record) => <StatusTag value={record.status} /> },
     { title: '密钥版本', dataIndex: 'secretVersion', width: 110, renderText: (value) => `v${value}` },
-    {
-      title: 'Scope',
-      dataIndex: 'allowedScopes',
-      render: (_, record) => (
-        <Space wrap>
-          {record.allowedScopes.map((scope) => <Tag key={scope}>{scope}</Tag>)}
-        </Space>
-      ),
-    },
     {
       title: 'Token TTL',
       search: false,
@@ -159,9 +167,8 @@ export default function ApplicationListPage() {
             name: values.name,
             appType: values.appType,
             ownerDept: values.ownerDept,
-            redirectUris: splitLines(values.redirectUris),
-            logoutUris: splitLines(values.logoutUris),
-            allowedScopes: splitLines(values.allowedScopes),
+            redirectUris: normalizeUriList(values.redirectUris),
+            logoutUris: normalizeUriList(values.logoutUris),
             accessTokenTtlSeconds: values.accessTokenTtlSeconds || 900,
             refreshTokenTtlSeconds: values.refreshTokenTtlSeconds || 604800,
           });
@@ -175,9 +182,32 @@ export default function ApplicationListPage() {
         <ProFormText name="name" label="应用名称" rules={[{ required: true }]} />
         <ProFormSelect name="appType" label="应用类型" initialValue="WEB" options={appTypeOptions} />
         <ProFormText name="ownerDept" label="归属部门" />
-        <ProFormText name="redirectUris" label="回调地址" placeholder="多项用换行或逗号分隔" />
-        <ProFormText name="logoutUris" label="退出回调" placeholder="多项用换行或逗号分隔" />
-        <ProFormText name="allowedScopes" label="允许 Scope" placeholder="profile,user-center" />
+        <ProFormList
+          name="redirectUris"
+          label="回调地址"
+          creatorButtonProps={{ creatorButtonText: '添加回调地址' }}
+          copyIconProps={false}
+          min={0}
+        >
+          <ProFormText
+            name="value"
+            placeholder="http://localhost:8000/sso/callback"
+            rules={[{ required: true, message: '请输入回调地址' }, { validator: validateHttpUrl }]}
+          />
+        </ProFormList>
+        <ProFormList
+          name="logoutUris"
+          label="退出回调"
+          creatorButtonProps={{ creatorButtonText: '添加退出回调' }}
+          copyIconProps={false}
+          min={0}
+        >
+          <ProFormText
+            name="value"
+            placeholder="http://localhost:8000/logout/callback"
+            rules={[{ validator: validateHttpUrl }]}
+          />
+        </ProFormList>
         <ProFormDigit name="accessTokenTtlSeconds" label="Access Token TTL" initialValue={900} min={60} fieldProps={{ precision: 0 }} />
         <ProFormDigit name="refreshTokenTtlSeconds" label="Refresh Token TTL" initialValue={604800} min={600} fieldProps={{ precision: 0 }} />
       </ModalForm>

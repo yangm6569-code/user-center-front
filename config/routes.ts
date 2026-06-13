@@ -32,10 +32,25 @@ const routes = [
     ],
   },
   {
+    path: '/applications',
+    redirect: '/applications/list',
+  },
+  {
     name: '应用接入',
     path: '/applications',
     icon: 'AppstoreOutlined',
-    component: '@/pages/applications',
+    routes: [
+      {
+        name: '接入应用',
+        path: '/applications/list',
+        component: '@/pages/applications',
+      },
+      {
+        name: '应用资源权限',
+        path: '/applications/permissions',
+        component: '@/pages/authorization/permissions',
+      },
+    ],
   },
   {
     path: '/applications/:id',
@@ -52,12 +67,11 @@ const routes = [
         path: '/authorization/roles',
         component: '@/pages/authorization/roles',
       },
-      {
-        name: '资源权限',
-        path: '/authorization/permissions',
-        component: '@/pages/authorization/permissions',
-      },
     ],
+  },
+  {
+    path: '/authorization/permissions',
+    redirect: '/applications/permissions',
   },
   {
     name: '审计中心',

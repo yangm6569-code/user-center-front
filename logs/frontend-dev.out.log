@@ -1,13 +1,13 @@
 
-> user-center-frontend@1.0.0 dev
-> set PORT=5173&& max dev
+> user-center-frontend@1.0.0 start
+> set PORT=5173&& umi dev
 
-info  - [你知道吗？] 请求加载态、数据管理、避免竞态问题，用 react-query 帮你全部解决，详见 https://umijs.org/docs/max/react-query
+info  - [你知道吗？] umi g tsconfig 可一键完成项目的 TypeScript 配置。
 info  - Umi v4.6.61
 info  - Preparing...
 info  - MFSU eager strategy enabled
 info  - [MFSU][eager] restored cache
-[HPM] Proxy created: /api  -> http://localhost:8081
+[HPM] Proxy created: /api  -> http://127.0.0.1:8081
 event - [MFSU][eager] start build deps
 info  - [MFSU] skip buildDeps
         ╔════════════════════════════════════════════════════╗
@@ -17,36 +17,9 @@ ready - ║  > Network: http://192.168.1.4:5173                ║
         ║                                                    ║
         ║ Now you can open browser with the above addresses↑ ║
         ╚════════════════════════════════════════════════════╝
-info  - [MFSU][eager] worker init, takes 1505ms
-event - [Webpack] Compiled in 3909 ms (421 modules)
-wait  - [Webpack] Compiling...
-event - [MFSU][eager] start build deps
-info  - [MFSU] skip buildDeps
-event - [Webpack] Compiled in 171 ms (407 modules)
+info  - [MFSU][eager] worker init, takes 1294ms
+event - [Webpack] Compiled in 3610 ms (421 modules)
 wait  - [Webpack] Compiling...
 event - [MFSU][eager] start build deps
 info  - [MFSU] skip buildDeps
 event - [Webpack] Compiled in 115 ms (407 modules)
-wait  - [Webpack] Compiling...
-event - [MFSU][eager] start build deps
-info  - [MFSU] skip buildDeps
-Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\.umi\core'
-Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\.umi\core'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\.umi\plugin-layout'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\.umi\plugin-layout'
-Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\.umi'
-Did you mean './umi'?
-Requests that should resolve in the current directory need to start with './'.
-Requests that start with a name are treated as module requests and resolve within module directories (node_modules).
-If changing the source code is not an option there is also a resolve options called 'preferRelative' which tries to resolve these kind of requests in the current directory too.
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\components'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\modules\applications'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\modules\applications'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\modules\auth'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\modules\dashboard'
-Module not found: Error: Can't resolve '@umijs/max' in 'E:\DownLoad\Idea-project\codxFile\user-center-frontend\src\services'
-wait  - [Webpack] Compiling...
-event - [MFSU][eager] start build deps
-info  - [MFSU] skip buildDeps
-event - [Webpack] Compiled in 1453 ms (407 modules)

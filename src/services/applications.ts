@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from '@/services/http';
+import { apiGet, apiPatch, apiPost } from '@/services/http';
 import type { AccessApplication, ApplicationStatus, ApplicationType, RotatedSecret } from '@/types/api';
 import { toApplication } from '@/services/adapters';
 
@@ -9,7 +9,6 @@ export type CreateApplicationParams = {
   ownerDept?: string;
   redirectUris: string[];
   logoutUris: string[];
-  allowedScopes: string[];
   accessTokenTtlSeconds: number;
   refreshTokenTtlSeconds: number;
 };
@@ -47,7 +46,7 @@ export function createApplication(data: CreateApplicationParams) {
 }
 
 export function updateApplication(data: UpdateApplicationParams) {
-  return apiPut<string>(`/api/v1/apps/${data.id}`, {
+  return apiPatch<string>(`/api/v1/apps/${data.id}`, {
     name: data.name,
     appType: data.appType?.toLowerCase(),
     ownerDept: data.ownerDept,

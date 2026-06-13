@@ -1,10 +1,10 @@
 import { apiDelete, apiGet, apiPost } from '@/services/http';
-import { toPermission, toRole } from '@/services/adapters';
+import { flattenGroupTree, toAppResource, toGroupTree, toPermission, toRole } from '@/services/adapters';
 import type {
   AccessApplication,
+  AppResource,
+  Group,
   Permission,
-  PermissionEffect,
-  PolicyType,
   ResourceType,
   Role,
   RoleScope,
@@ -36,23 +36,25 @@ export type CreateResourceParams = {
   resourceType: ResourceType;
   name: string;
   parentId?: string;
+  path?: string;
+  method?: string;
   attributes?: Record<string, unknown>;
 };
 
-export type CreatePolicyParams = {
+export type CreatePermissionParams = {
   applicationId: string;
-  code: string;
-  name: string;
-  policyType: PolicyType;
-  rule?: Record<string, unknown>;
+  resourceId: string;
+  permissionCode: string;
+  permissionName: string;
+  action: string;
+  description?: string;
 };
 
-export type CreatePermissionParams = {
+export type BindRolePermissionsParams = {
   roleId: string;
-  resourceId: string;
-  scope: string;
-  policyId?: number;
-  effect: PermissionEffect;
+  permissionIds: string[];
+  mode?: 'append' | 'replace';
+  reason?: string;
 };
 
 export function listRoles() {
@@ -86,63 +88,129 @@ export function assignGroupRole(groupId: string, roleId: string) {
   return apiPost<string>(`/api/v1/org-units/${groupId}/roles`, { roleIds: [roleId], mode: 'append' });
 }
 
-export function getCurrentEffectivePermission() {
-  return apiGet<any>('/api/v1/permissions/effective', { appId: 'user-center-console' }).then((result) => ({
+export function getCurrentEffectivePermission(appId = 'user-center-console') {
+  return apiGet<any>('/api/v1/permissions/effective', { appId }).then((result) => ({
     userId: result.userId,
-    roles: (result.roles || []).map((code: string) => ({ id: code, code, name: code, scope: 'APPLICATION' })),
+    roles: (result.roles || []).map((code: string) => ({ id: code, code, name: code, scope: 'APPLICATION', permissionIds: [] })),
     permissions: (result.permissions || []).map((code: string) => toPermission({ id: code, permissionCode: code, appId: result.appId })),
   }));
 }
 
-export function getUserEffectivePermission(userId: string) {
-  return apiGet<any>(`/api/v1/users/${userId}/permissions/effective`, { appId: 'user-center-console' }).then((result) => ({
+export function getUserEffectivePermission(userId: string, appId = 'user-center-console') {
+  return apiGet<any>(`/api/v1/users/${userId}/permissions/effective`, { appId }).then((result) => ({
     userId: result.userId,
-    roles: (result.roles || []).map((code: string) => ({ id: code, code, name: code, scope: 'APPLICATION' })),
+    roles: (result.roles || []).map((code: string) => ({ id: code, code, name: code, scope: 'APPLICATION', permissionIds: [] })),
     permissions: (result.permissions || []).map((code: string) => toPermission({ id: code, permissionCode: code, appId: result.appId })),
   }));
 }
 
 export async function getUserAuthorizationDetail(userId: string) {
-  const [user, effective] = await Promise.all([
+  const [user, effective, roles, groupTree] = await Promise.all([
     apiGet<any>(`/api/v1/users/${userId}`),
     getUserEffectivePermission(userId).catch(() => ({ userId, roles: [], permissions: [] })),
+    listRoles().catch(() => []),
+    apiGet<any[]>('/api/v1/org-units').then((tree) => tree.map(toGroupTree)).catch(() => []),
   ]);
+  const allGroups = flattenGroupTree(groupTree);
+  const roleMap = new Map(roles.map((role) => [role.id, role]));
+  const roleCodeMap = new Map(roles.map((role) => [role.code, role]));
+  const groupMap = new Map(allGroups.map((group) => [group.id, group]));
+  const userGroups = (user.orgUnitIds || [])
+    .map((groupId: string) => groupMap.get(groupId))
+    .filter(Boolean) as Group[];
+  const sourceGroups = collectUserRoleSourceGroups(userGroups, groupMap);
+  const groupRoleBindings = await Promise.all(
+    sourceGroups.map(async (group) => {
+      const groupRoles = await apiGet<any[]>(`/api/v1/org-units/${group.id}/roles`).catch(() => []);
+      return groupRoles.map((role) => ({
+        role: toRole(role),
+        source: 'GROUP' as const,
+        sourceGroupId: group.id,
+        sourceGroupCode: group.code,
+        sourceGroupName: group.name,
+        sourceGroupPath: group.path,
+        inherited: true,
+      }));
+    }),
+  );
+  const directRoles = (user.roles || []).map((roleId: string) => {
+    const role = roleMap.get(roleId) || roleCodeMap.get(roleId) || {
+      id: roleId,
+      code: roleId,
+      name: roleId,
+      scope: 'APPLICATION' as const,
+      permissionIds: [],
+    };
+    return { role, source: 'USER' as const, inherited: false };
+  });
+  const effectiveRoles = (effective.roles || []).map((role: any) => {
+    const roleCode = typeof role === 'string' ? role : role.code;
+    return roleCodeMap.get(roleCode) || roleMap.get(roleCode) || (
+      typeof role === 'string'
+        ? { id: role, code: role, name: role, scope: 'APPLICATION' as const, permissionIds: [] }
+        : toRole(role)
+    );
+  });
   return {
     userId,
-    groups: [],
-    directRoles: (user.roles || effective.roles || []).map((role: any) => {
-      const normalized = typeof role === 'string' ? { id: role, code: role, name: role, scope: 'APPLICATION' as const } : toRole(role);
-      return { role: normalized, source: 'USER' as const, inherited: false };
-    }),
-    groupRoles: [],
-    effectiveRoles: effective.roles,
+    groups: userGroups,
+    directRoles,
+    groupRoles: groupRoleBindings.flat(),
+    effectiveRoles,
     permissions: effective.permissions,
   };
 }
 
+function collectUserRoleSourceGroups(userGroups: Group[], groupMap: Map<string, Group>) {
+  const result = new Map<string, Group>();
+  userGroups.forEach((group) => {
+    let current: Group | undefined = group;
+    while (current) {
+      result.set(current.id, current);
+      current = current.parentId ? groupMap.get(current.parentId) : undefined;
+    }
+  });
+  return Array.from(result.values());
+}
+
 export function createResource(data: CreateResourceParams) {
-  return apiPost<string>('/api/v1/resources', {
+  return apiPost<any>('/api/v1/resources', {
     appId: data.applicationId,
     parentId: data.parentId,
     resourceCode: data.resourceCode,
     resourceName: data.name,
     resourceType: data.resourceType.toLowerCase(),
+    path: data.path,
+    method: data.method,
     attributes: data.attributes || {},
-  });
+  }).then(toAppResource);
 }
 
-export function createPolicy(data: CreatePolicyParams) {
-  return Promise.resolve(JSON.stringify(data));
+export function listResources(appId: string) {
+  return apiGet<any[]>('/api/v1/resources', { appId }).then((items) => items.map(toAppResource));
+}
+
+export function listPermissions(appId: string) {
+  return apiGet<any[]>('/api/v1/permissions', { appId }).then((items) => items.map(toPermission));
 }
 
 export function createPermission(data: CreatePermissionParams) {
-  return apiPost<string>('/api/v1/permissions', {
-    appId: 'user-center-console',
+  return apiPost<any>('/api/v1/permissions', {
+    appId: data.applicationId,
     resourceId: data.resourceId,
-    permissionCode: data.scope,
-    permissionName: data.scope,
-    action: data.scope,
-  });
+    permissionCode: data.permissionCode,
+    permissionName: data.permissionName,
+    action: data.action,
+    description: data.description,
+  }).then(toPermission);
+}
+
+export function bindRolePermissions(data: BindRolePermissionsParams) {
+  return apiPost<any>(`/api/v1/roles/${data.roleId}/permissions`, {
+    permissionIds: data.permissionIds,
+    mode: data.mode || 'append',
+    reason: data.reason,
+  }).then(toRole);
 }
 
 export type AuthorizationReferenceData = {

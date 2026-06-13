@@ -25,8 +25,9 @@ export default defineConfig({
   title: '用户中台',
   proxy: {
     '/api': {
-      target: 'http://b6e1e00.r22.cpolar.top',
+      target: process.env.UC_API_BASE_URL || 'http://127.0.0.1:8081',
       changeOrigin: true,
+      secure: false,
     },
   },
   theme: {

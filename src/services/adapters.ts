@@ -1,5 +1,6 @@
 import type {
   AccessApplication,
+  AppResource,
   ApplicationStatus,
   ApplicationType,
   AuditEvent,
@@ -84,6 +85,8 @@ export function toUserAccount(raw: any): UserAccount {
     employeeNo: raw.employeeNo,
     factoryCode: raw.factoryCode,
     departmentCode: raw.departmentCode,
+    positionCode: raw.positionCode,
+    orgUnitIds: Array.from(raw.orgUnitIds || []),
     emailVerified: Boolean(raw.email),
     createTime: raw.createdAt || raw.createTime || new Date().toISOString(),
     updateTime: raw.updatedAt || raw.updateTime || raw.createdAt || new Date().toISOString(),
@@ -99,12 +102,15 @@ export function toRole(raw: any): Role {
     scope: toRoleScope(raw.roleType || raw.scope),
     applicationId: raw.appId || raw.applicationId,
     clientId: raw.appId || raw.clientId,
+    permissionIds: Array.from(raw.permissionIds || []),
   };
 }
 
 export function toPermission(raw: any): Permission {
   return {
     id: raw.id || raw.permissionCode,
+    permissionCode: raw.permissionCode || raw.code,
+    permissionName: raw.permissionName || raw.name,
     roleId: raw.roleId || '',
     roleCode: raw.roleCode || '',
     resourceId: raw.resourceId || raw.resourceCode || '',
@@ -112,6 +118,20 @@ export function toPermission(raw: any): Permission {
     clientId: raw.appId || raw.clientId || 'user-center-console',
     scope: raw.action || raw.scope || raw.permissionCode || '',
     effect: 'ALLOW',
+  };
+}
+
+export function toAppResource(raw: any): AppResource {
+  return {
+    id: raw.id,
+    applicationId: raw.appId || raw.applicationId,
+    resourceCode: raw.resourceCode,
+    name: raw.resourceName || raw.name,
+    resourceType: toResourceType(raw.resourceType),
+    parentId: raw.parentId,
+    path: raw.path,
+    method: raw.method,
+    enabled: raw.enabled !== false,
   };
 }
 
@@ -175,7 +195,6 @@ export function toApplication(raw: any): AccessApplication {
     secretVersion: raw.secretVersion || 1,
     redirectUris: Array.from(raw.redirectUris || []),
     logoutUris: Array.from(raw.logoutUris || []),
-    allowedScopes: ['profile', 'email', 'user-center'],
     accessTokenTtlSeconds: raw.tokenPolicy?.accessTokenTtlSeconds || 900,
     refreshTokenTtlSeconds: raw.tokenPolicy?.refreshTokenMaxSeconds || 604800,
   };

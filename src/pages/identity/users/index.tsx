@@ -23,6 +23,7 @@ import {
   Table,
   Tabs,
   Tag,
+  Tooltip,
   Typography,
   message,
 } from 'antd';
@@ -37,7 +38,8 @@ import {
   UnlockOutlined,
 } from '@ant-design/icons';
 import StatusTag from '@/components/StatusTag';
-import { getUserAuthorizationDetail } from '@/services/authorization';
+import { getUserAuthorizationDetail, unassignUserRole } from '@/services/authorization';
+import { removeGroupMember } from '@/services/groups';
 import type {
   Group,
   Permission,
@@ -131,6 +133,38 @@ export default function UserListPage() {
     ? roleBindings.filter((item) => !item.inherited)
     : roleBindings;
 
+  const refreshDetail = async () => {
+    if (detailUser) {
+      await loadUserDetail(detailUser);
+    }
+  };
+
+  const handleRemoveUserRole = (record: UserRoleBinding) => {
+    if (!detailUser) return;
+    Modal.confirm({
+      title: `移除角色 ${record.role.name}`,
+      content: '只会移除用户直接分配的角色，不会影响组角色配置。',
+      onOk: async () => {
+        await unassignUserRole(detailUser.id, record.role.id);
+        message.success('角色已移除');
+        await refreshDetail();
+      },
+    });
+  };
+
+  const handleRemoveGroup = (record: Group) => {
+    if (!detailUser) return;
+    Modal.confirm({
+      title: `移出群组 ${record.name}`,
+      content: '移出后，用户将不再继承该组及其上级组带来的角色。',
+      onOk: async () => {
+        await removeGroupMember(record.id, detailUser.id);
+        message.success('用户已从群组移除');
+        await refreshDetail();
+      },
+    });
+  };
+
   const groupColumns: ColumnsType<Group> = [
     {
       title: '名称',
@@ -159,22 +193,32 @@ export default function UserListPage() {
       dataIndex: 'path',
       render: (value) => <span className="user-detail-path">{value}</span>,
     },
+    {
+      title: '操作',
+      key: 'action',
+      width: 120,
+      render: (_, record) => (
+        <Button danger type="link" onClick={() => handleRemoveGroup(record)}>
+          移除
+        </Button>
+      ),
+    },
   ];
 
   const roleColumns: ColumnsType<UserRoleBinding> = [
     {
       title: '名称',
-      dataIndex: ['role', 'code'],
+      dataIndex: ['role', 'name'],
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <Space size={6} wrap>
-            <Typography.Text strong>{record.role.code}</Typography.Text>
+            <Typography.Text strong>{record.role.name}</Typography.Text>
             {record.role.clientId && <Tag>{record.role.clientId}</Tag>}
             <Tag color={record.role.scope === 'PLATFORM' ? 'blue' : 'purple'}>
               {record.role.scope === 'PLATFORM' ? '平台角色' : '应用角色'}
             </Tag>
           </Space>
-          <Typography.Text type="secondary">{record.role.name}</Typography.Text>
+          <Typography.Text type="secondary">{record.role.code}</Typography.Text>
         </Space>
       ),
     },
@@ -183,7 +227,7 @@ export default function UserListPage() {
       dataIndex: 'inherited',
       width: 110,
       render: (value) => (
-        <Tag color={value ? 'orange' : 'green'}>{value ? 'True' : 'False'}</Tag>
+        <Tag color={value ? 'orange' : 'green'}>{value ? '继承' : '直接'}</Tag>
       ),
     },
     {
@@ -207,14 +251,25 @@ export default function UserListPage() {
       ellipsis: true,
       render: (value) => value || '-',
     },
+    {
+      title: '操作',
+      key: 'action',
+      width: 140,
+      render: (_, record) => record.source === 'USER' ? (
+        <Button danger type="link" onClick={() => handleRemoveUserRole(record)}>
+          移除角色
+        </Button>
+      ) : (
+        <Tooltip title="继承角色来自群组，请在群组管理中移除用户，或到组织分组调整组角色">
+          <Button type="link" disabled>
+            继承角色
+          </Button>
+        </Tooltip>
+      ),
+    },
   ];
 
   const permissionColumns: ColumnsType<Permission> = [
-    {
-      title: '角色',
-      dataIndex: 'roleCode',
-      width: 180,
-    },
     {
       title: '应用',
       dataIndex: 'clientId',
