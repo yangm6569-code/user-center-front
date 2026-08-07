@@ -6,8 +6,33 @@ import { loginByPassword } from '@/services/auth';
 
 const CONSOLE_CLIENT_ID = 'user-center-console';
 
+function getSsoReturnTo() {
+  const hashQuery = window.location.hash.includes('?')
+    ? window.location.hash.slice(window.location.hash.indexOf('?') + 1)
+    : '';
+  const searchParams = new URLSearchParams(hashQuery || window.location.search);
+  return searchParams.get('return_to');
+}
+
+function resolveLoginClientId(returnTo: string | null) {
+  if (!returnTo) {
+    return CONSOLE_CLIENT_ID;
+  }
+  try {
+    return new URL(returnTo, window.location.origin).searchParams.get('client_id') || CONSOLE_CLIENT_ID;
+  } catch {
+    return CONSOLE_CLIENT_ID;
+  }
+}
+
+function redirectToSsoReturnTo(returnTo: string) {
+  window.location.href = new URL(returnTo, window.location.origin).toString();
+}
+
 export default function LoginPage() {
   const { setInitialState } = useModel('@@initialState');
+  const ssoReturnTo = getSsoReturnTo();
+  const loginClientId = resolveLoginClientId(ssoReturnTo);
 
   return (
     <PageContainer className="uc-page-container login-page-container" title={false}>
@@ -42,9 +67,13 @@ export default function LoginPage() {
             const token = await loginByPassword({
               username: values.username,
               password: values.password,
-              clientId: CONSOLE_CLIENT_ID,
+              clientId: loginClientId,
             });
             message.success('登录成功');
+            if (ssoReturnTo) {
+              redirectToSsoReturnTo(ssoReturnTo);
+              return true;
+            }
             await setInitialState({
               currentUser: {
                 user: token.user,

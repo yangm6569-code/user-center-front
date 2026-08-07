@@ -732,10 +732,29 @@ body {
 }
 
 .group-tree-shell {
+  display: flex;
   min-height: 0;
   flex: 1;
+  flex-direction: column;
   overflow: auto;
-  padding: 10px 14px 28px;
+  padding: 10px 14px 16px;
+}
+
+.group-tree-shell .ant-tree {
+  flex: 1;
+}
+
+.group-tree-shell .ant-empty {
+  flex: 1;
+  align-content: center;
+}
+
+.group-tree-add-root {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-top: 12px;
+  background: #fff;
 }
 
 .group-tree-shell .ant-tree-treenode {

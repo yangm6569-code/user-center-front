@@ -21,7 +21,7 @@ import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
 import { Tree } from 'antd';
 import {
-  DownOutlined,
+  DeleteOutlined,
   EditOutlined,
   MoreOutlined,
   PlusCircleFilled,
@@ -49,6 +49,7 @@ import {
   addGroupMember,
   assignGroupRole,
   createGroup,
+  deleteGroup,
   getGroupRoles,
   listGroupMembers,
   listGroupTree,
@@ -161,6 +162,21 @@ export default function GroupListPage() {
     }
   };
 
+  const confirmDeleteGroup = (group: Group) => {
+    Modal.confirm({
+      title: `确认删除组织节点 ${group.name}`,
+      content: '存在子节点或成员时后端会拒绝删除。删除后该组织节点的角色绑定也会失效。',
+      okText: '删除',
+      cancelText: '取消',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        await deleteGroup(group.id);
+        message.success('组织节点已删除');
+        await loadTree();
+      },
+    });
+  };
+
   const loadRoleSummary = async (groupId: string) => {
     setRoleLoading(true);
     try {
@@ -223,15 +239,19 @@ export default function GroupListPage() {
               menu={{
                 items: [
                   { key: 'child', label: '创建子组', icon: <PlusOutlined /> },
+                  { key: 'edit', label: '编辑', icon: <EditOutlined /> },
                   { key: 'role', label: '绑定角色', icon: <SafetyCertificateOutlined /> },
                   { key: 'member', label: '添加成员', icon: <UserAddOutlined /> },
+                  { key: 'delete', label: '删除', icon: <DeleteOutlined />, danger: true },
                 ],
                 onClick: ({ key, domEvent }) => {
                   domEvent.stopPropagation();
                   setSelectedGroupId(group.id);
                   if (key === 'child') openCreate(group);
+                  if (key === 'edit') setEditOpen(true);
                   if (key === 'role') setRoleOpen(true);
                   if (key === 'member') setAddMemberOpen(true);
+                  if (key === 'delete') confirmDeleteGroup(group);
                 },
               }}
             >
@@ -410,10 +430,13 @@ export default function GroupListPage() {
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
               description={keyword ? '未找到群组' : '暂无群组'}
-            >
-              {!keyword ? <Button type="primary" onClick={() => openCreate(undefined)}>创建根群组</Button> : null}
-            </Empty>
+            />
           )}
+          <div className="group-tree-add-root">
+            <Button block type="dashed" icon={<PlusOutlined />} onClick={() => openCreate(undefined)}>
+              添加根节点
+            </Button>
+          </div>
         </div>
       </aside>
 
@@ -426,26 +449,6 @@ export default function GroupListPage() {
                 <Typography.Title level={2}>{selectedGroup.name}</Typography.Title>
                 <Typography.Text>{selectedGroup.name} · {groupTypeLabel(selectedGroup.groupType)}</Typography.Text>
               </div>
-              <Dropdown
-                menu={{
-                  items: [
-                    { key: 'child', label: '创建子组', icon: <PlusOutlined /> },
-                    { key: 'edit', label: '编辑属性', icon: <EditOutlined /> },
-                    { key: 'role', label: '分配角色', icon: <SafetyCertificateOutlined /> },
-                    { key: 'member', label: '添加成员', icon: <UserAddOutlined /> },
-                  ],
-                  onClick: ({ key }) => {
-                    if (key === 'child') openCreate(selectedGroup);
-                    if (key === 'edit') setEditOpen(true);
-                    if (key === 'role') setRoleOpen(true);
-                    if (key === 'member') setAddMemberOpen(true);
-                  },
-                }}
-              >
-                <Button>
-                  操作 <DownOutlined />
-                </Button>
-              </Dropdown>
             </div>
 
             <Tabs

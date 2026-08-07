@@ -1,8 +1,9 @@
-import { apiGet, apiPatch, apiPost } from '@/services/http';
-import type { AccessApplication, ApplicationStatus, ApplicationType, RotatedSecret } from '@/types/api';
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/services/http';
+import type { AccessApplication, ApplicationStatus, ApplicationType, OidcClientConfig, RotatedSecret } from '@/types/api';
 import { toApplication } from '@/services/adapters';
 
 export type CreateApplicationParams = {
+  domainId: string;
   clientId: string;
   name: string;
   appType: ApplicationType;
@@ -16,10 +17,11 @@ export type CreateApplicationParams = {
 export type UpdateApplicationParams = Partial<CreateApplicationParams> & {
   id: string;
   status?: ApplicationStatus;
+  oidcConfig?: Partial<OidcClientConfig>;
 };
 
-export function listApplications() {
-  return apiGet<any>('/api/v1/apps', { page: 1, pageSize: 200 }).then((result) => result.items.map(toApplication));
+export function listApplications(domainId?: string) {
+  return apiGet<any>('/api/v1/apps', { page: 1, pageSize: 200, domainId }).then((result) => result.items.map(toApplication));
 }
 
 export async function getApplication(id: string) {
@@ -29,6 +31,7 @@ export async function getApplication(id: string) {
 
 export function createApplication(data: CreateApplicationParams) {
   return apiPost<any>('/api/v1/apps', {
+    domainId: data.domainId,
     clientId: data.clientId,
     name: data.name,
     appType: data.appType.toLowerCase(),
@@ -47,12 +50,14 @@ export function createApplication(data: CreateApplicationParams) {
 
 export function updateApplication(data: UpdateApplicationParams) {
   return apiPatch<string>(`/api/v1/apps/${data.id}`, {
+    domainId: data.domainId,
     name: data.name,
     appType: data.appType?.toLowerCase(),
     ownerDept: data.ownerDept,
     redirectUris: data.redirectUris,
     logoutUris: data.logoutUris,
     status: data.status?.toLowerCase(),
+    oidcConfig: data.oidcConfig,
     tokenPolicy: data.accessTokenTtlSeconds || data.refreshTokenTtlSeconds ? {
       accessTokenTtlSeconds: data.accessTokenTtlSeconds,
       refreshTokenIdleSeconds: 7200,
@@ -61,6 +66,10 @@ export function updateApplication(data: UpdateApplicationParams) {
       ssoSessionMaxSeconds: data.refreshTokenTtlSeconds,
     } : undefined,
   });
+}
+
+export function deleteApplication(id: string) {
+  return apiDelete<void>(`/api/v1/apps/${id}`);
 }
 
 export function rotateApplicationSecret(id: string) {

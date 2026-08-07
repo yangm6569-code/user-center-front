@@ -14,6 +14,7 @@ import type {
   ResourceType,
   Role,
   RoleScope,
+  SystemDomain,
   UserAccount,
   UserStatus,
 } from '@/types/api';
@@ -100,6 +101,7 @@ export function toRole(raw: any): Role {
     name: raw.roleName || raw.name,
     description: raw.description,
     scope: toRoleScope(raw.roleType || raw.scope),
+    domainId: raw.domainId,
     applicationId: raw.appId || raw.applicationId,
     clientId: raw.appId || raw.clientId,
     permissionIds: Array.from(raw.permissionIds || []),
@@ -111,6 +113,8 @@ export function toPermission(raw: any): Permission {
     id: raw.id || raw.permissionCode,
     permissionCode: raw.permissionCode || raw.code,
     permissionName: raw.permissionName || raw.name,
+    domainId: raw.domainId,
+    businessDomainId: raw.businessDomainId,
     roleId: raw.roleId || '',
     roleCode: raw.roleCode || '',
     resourceId: raw.resourceId || raw.resourceCode || '',
@@ -124,6 +128,8 @@ export function toPermission(raw: any): Permission {
 export function toAppResource(raw: any): AppResource {
   return {
     id: raw.id,
+    domainId: raw.domainId,
+    businessDomainId: raw.businessDomainId,
     applicationId: raw.appId || raw.applicationId,
     resourceCode: raw.resourceCode,
     name: raw.resourceName || raw.name,
@@ -187,6 +193,7 @@ export function flattenGroupTree(tree: GroupTree[]): GroupTree[] {
 export function toApplication(raw: any): AccessApplication {
   return {
     id: raw.id,
+    domainId: raw.domainId || 'user-center',
     clientId: raw.clientId,
     name: raw.name,
     appType: toAppType(raw.appType),
@@ -197,6 +204,27 @@ export function toApplication(raw: any): AccessApplication {
     logoutUris: Array.from(raw.logoutUris || []),
     accessTokenTtlSeconds: raw.tokenPolicy?.accessTokenTtlSeconds || 900,
     refreshTokenTtlSeconds: raw.tokenPolicy?.refreshTokenMaxSeconds || 604800,
+    oidcConfig: raw.oidcConfig ? {
+      issuer: raw.oidcConfig.issuer,
+      discoveryUrl: raw.oidcConfig.discoveryUrl,
+      authorizeUrl: raw.oidcConfig.authorizeUrl,
+      tokenUrl: raw.oidcConfig.tokenUrl,
+      userInfoUrl: raw.oidcConfig.userInfoUrl,
+      jwksUrl: raw.oidcConfig.jwksUrl,
+      scope: raw.oidcConfig.scope || 'openid profile email',
+      responseType: raw.oidcConfig.responseType || 'code',
+      grantType: raw.oidcConfig.grantType || 'authorization_code',
+    } : undefined,
+  };
+}
+
+export function toSystemDomain(raw: any): SystemDomain {
+  return {
+    id: raw.id || raw.code,
+    code: raw.code,
+    name: raw.name,
+    description: raw.description,
+    enabled: raw.enabled !== false,
   };
 }
 

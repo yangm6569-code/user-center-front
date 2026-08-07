@@ -46,7 +46,7 @@ const routes = [
         component: '@/pages/applications',
       },
       {
-        name: '应用资源权限',
+        name: '系统域管理',
         path: '/applications/permissions',
         component: '@/pages/authorization/permissions',
       },
@@ -66,6 +66,11 @@ const routes = [
         name: '平台角色',
         path: '/authorization/roles',
         component: '@/pages/authorization/roles',
+      },
+      {
+        path: '/authorization/roles/:id',
+        hideInMenu: true,
+        component: '@/pages/authorization/roles/[id]',
       },
     ],
   },

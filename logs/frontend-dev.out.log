@@ -2,7 +2,7 @@
 > user-center-frontend@1.0.0 start
 > set PORT=5173&& umi dev
 
-info  - [你知道吗？] umi g tsconfig 可一键完成项目的 TypeScript 配置。
+info  - [你知道吗？] COMPRESS=none umi build 可以关闭项目构建时的代码压缩功能, 方便调试项目的构建产物。
 info  - Umi v4.6.61
 info  - Preparing...
 info  - MFSU eager strategy enabled
@@ -13,13 +13,82 @@ info  - [MFSU] skip buildDeps
         ╔════════════════════════════════════════════════════╗
         ║ App listening at:                                  ║
         ║  >   Local: http://localhost:5173                  ║
-ready - ║  > Network: http://192.168.1.4:5173                ║
+ready - ║  > Network: http://192.168.110.19:5173             ║
         ║                                                    ║
         ║ Now you can open browser with the above addresses↑ ║
         ╚════════════════════════════════════════════════════╝
-info  - [MFSU][eager] worker init, takes 1294ms
-event - [Webpack] Compiled in 3610 ms (421 modules)
+info  - [MFSU][eager] worker init, takes 1230ms
+event - [Webpack] Compiled in 2670 ms (423 modules)
 wait  - [Webpack] Compiling...
 event - [MFSU][eager] start build deps
 info  - [MFSU] skip buildDeps
-event - [Webpack] Compiled in 115 ms (407 modules)
+event - [Webpack] Compiled in 141 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 791 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 909 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 542 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 368 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 227 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 492 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 318 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 461 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 253 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 308 ms (409 modules)
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'E:/DownLoad/Idea-project/codxFile/uc-front/src/.umi/plugin-access/runtime.tsx' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'E:/DownLoad/Idea-project/codxFile/uc-front/src/.umi/plugin-initialState/runtime.tsx' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'E:/DownLoad/Idea-project/codxFile/uc-front/src/.umi/plugin-model/runtime.tsx' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'E:/DownLoad/Idea-project/codxFile/uc-front/src/.umi/plugin-layout/runtime.tsx' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'E:/DownLoad/Idea-project/codxFile/uc-front/src/.umi/plugin-layout/Layout.tsx' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi\core'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\.umi'
+Did you mean './umi'?
+Requests that should resolve in the current directory need to start with './'.
+Requests that start with a name are treated as module requests and resolve within module directories (node_modules).
+If changing the source code is not an option there is also a resolve options called 'preferRelative' which tries to resolve these kind of requests in the current directory too.
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\applications'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\applications'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\authorization\permissions'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\authorization\roles'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\authorization\roles'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\dashboard'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages\login'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\pages'
+Module not found: Error: Can't resolve 'umi' in 'E:\DownLoad\Idea-project\codxFile\uc-front\src\services'
+wait  - [Webpack] Compiling...
+event - [MFSU][eager] start build deps
+info  - [MFSU] skip buildDeps
+event - [Webpack] Compiled in 3672 ms (423 modules)

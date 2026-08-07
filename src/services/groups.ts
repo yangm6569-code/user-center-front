@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost, apiPut } from '@/services/http';
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/services/http';
 import type { GroupType } from '@/types/api';
 import { flattenGroupTree, toGroupTree, toRole, toUserAccount } from '@/services/adapters';
 
@@ -31,13 +31,17 @@ export function createGroup(data: CreateGroupParams) {
 }
 
 export function updateGroup(data: UpdateGroupParams) {
-  return apiPut<any>(`/api/v1/org-units/${data.id}`, {
+  return apiPatch<any>(`/api/v1/org-units/${data.id}`, {
     parentId: data.parentId,
     code: data.code,
     name: data.name,
     type: data.groupType?.toLowerCase(),
     enabled: true,
   });
+}
+
+export function deleteGroup(id: string) {
+  return apiDelete<void>(`/api/v1/org-units/${id}`);
 }
 
 export function getGroupRoles(groupId: string) {
@@ -56,6 +60,7 @@ export function getGroupRoles(groupId: string) {
 }
 
 export function listGroupMembers(groupId: string, includeSubgroups = false) {
+  void includeSubgroups;
   return apiGet<any>('/api/v1/users', { orgUnitId: groupId, pageSize: 200, page: 1 }).then((result) => result.items.map(toUserAccount));
 }
 

@@ -29,6 +29,16 @@ export default defineConfig({
       changeOrigin: true,
       secure: false,
     },
+    '/oauth': {
+      target: process.env.UC_API_BASE_URL || 'http://127.0.0.1:8081',
+      changeOrigin: true,
+      secure: false,
+    },
+    '/.well-known': {
+      target: process.env.UC_API_BASE_URL || 'http://127.0.0.1:8081',
+      changeOrigin: true,
+      secure: false,
+    },
   },
   theme: {
     token: {

@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost } from '@/services/http';
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/services/http';
 import { flattenGroupTree, toAppResource, toGroupTree, toPermission, toRole } from '@/services/adapters';
 import type {
   AccessApplication,
@@ -11,11 +11,19 @@ import type {
 } from '@/types/api';
 
 export type CreateRoleParams = {
+  domainId?: string;
   code: string;
   name: string;
   description?: string;
   scope: RoleScope;
   applicationId?: string;
+};
+
+export type UpdateRoleParams = {
+  id: string;
+  name?: string;
+  description?: string;
+  enabled?: boolean;
 };
 
 export type AssignRoleParams = {
@@ -31,7 +39,9 @@ export type EffectivePermission = {
 };
 
 export type CreateResourceParams = {
+  domainId?: string;
   applicationId: string;
+  businessDomainId?: string;
   resourceCode: string;
   resourceType: ResourceType;
   name: string;
@@ -41,12 +51,30 @@ export type CreateResourceParams = {
   attributes?: Record<string, unknown>;
 };
 
+export type UpdateResourceParams = {
+  id: string;
+  name?: string;
+  path?: string;
+  method?: string;
+  attributes?: Record<string, unknown>;
+  enabled?: boolean;
+};
+
 export type CreatePermissionParams = {
+  domainId?: string;
   applicationId: string;
+  businessDomainId?: string;
   resourceId: string;
   permissionCode: string;
   permissionName: string;
   action: string;
+  description?: string;
+};
+
+export type UpdatePermissionParams = {
+  id: string;
+  permissionName?: string;
+  action?: string;
   description?: string;
 };
 
@@ -57,12 +85,13 @@ export type BindRolePermissionsParams = {
   reason?: string;
 };
 
-export function listRoles() {
-  return apiGet<any>('/api/v1/roles', { page: 1, pageSize: 200 }).then((result) => result.items.map(toRole));
+export function listRoles(domainId?: string) {
+  return apiGet<any>('/api/v1/roles', { page: 1, pageSize: 200, domainId }).then((result) => result.items.map(toRole));
 }
 
 export function createRole(data: CreateRoleParams) {
   return apiPost<any>('/api/v1/roles', {
+    domainId: data.domainId,
     appId: data.applicationId,
     roleCode: data.code,
     roleName: data.name,
@@ -70,6 +99,18 @@ export function createRole(data: CreateRoleParams) {
     description: data.description,
     enabled: true,
   }).then(toRole);
+}
+
+export function updateRole(data: UpdateRoleParams) {
+  return apiPatch<any>(`/api/v1/roles/${data.id}`, {
+    roleName: data.name,
+    description: data.description,
+    enabled: data.enabled,
+  }).then(toRole);
+}
+
+export function deleteRole(id: string) {
+  return apiDelete<void>(`/api/v1/roles/${id}`);
 }
 
 export function assignUserRole(userId: string, data: AssignRoleParams) {
@@ -175,7 +216,9 @@ function collectUserRoleSourceGroups(userGroups: Group[], groupMap: Map<string, 
 
 export function createResource(data: CreateResourceParams) {
   return apiPost<any>('/api/v1/resources', {
+    domainId: data.domainId,
     appId: data.applicationId,
+    businessDomainId: data.businessDomainId,
     parentId: data.parentId,
     resourceCode: data.resourceCode,
     resourceName: data.name,
@@ -186,23 +229,51 @@ export function createResource(data: CreateResourceParams) {
   }).then(toAppResource);
 }
 
-export function listResources(appId: string) {
-  return apiGet<any[]>('/api/v1/resources', { appId }).then((items) => items.map(toAppResource));
+export function updateResource(data: UpdateResourceParams) {
+  return apiPatch<any>(`/api/v1/resources/${data.id}`, {
+    resourceName: data.name,
+    path: data.path,
+    method: data.method,
+    attributes: data.attributes,
+    enabled: data.enabled,
+  }).then(toAppResource);
 }
 
-export function listPermissions(appId: string) {
-  return apiGet<any[]>('/api/v1/permissions', { appId }).then((items) => items.map(toPermission));
+export function deleteResource(id: string) {
+  return apiDelete<void>(`/api/v1/resources/${id}`);
+}
+
+export function listResources(params: { domainId?: string; appId?: string; businessDomainId?: string } = {}) {
+  return apiGet<any[]>('/api/v1/resources', params).then((items) => items.map(toAppResource));
+}
+
+export function listPermissions(params: { domainId?: string; appId?: string; businessDomainId?: string } = {}) {
+  return apiGet<any[]>('/api/v1/permissions', params).then((items) => items.map(toPermission));
 }
 
 export function createPermission(data: CreatePermissionParams) {
   return apiPost<any>('/api/v1/permissions', {
+    domainId: data.domainId,
     appId: data.applicationId,
+    businessDomainId: data.businessDomainId,
     resourceId: data.resourceId,
     permissionCode: data.permissionCode,
     permissionName: data.permissionName,
     action: data.action,
     description: data.description,
   }).then(toPermission);
+}
+
+export function updatePermission(data: UpdatePermissionParams) {
+  return apiPatch<any>(`/api/v1/permissions/${data.id}`, {
+    permissionName: data.permissionName,
+    action: data.action,
+    description: data.description,
+  }).then(toPermission);
+}
+
+export function deletePermission(id: string) {
+  return apiDelete<void>(`/api/v1/permissions/${id}`);
 }
 
 export function bindRolePermissions(data: BindRolePermissionsParams) {

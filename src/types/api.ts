@@ -25,12 +25,32 @@ export type ApplicationType = 'WEB' | 'MOBILE' | 'SERVICE' | 'THIRD_PARTY';
 export type ApplicationStatus = 'ACTIVE' | 'DISABLED';
 export type RoleScope = 'PLATFORM' | 'APPLICATION';
 export type GroupType = 'ORGANIZATION' | 'POSITION' | 'EXTERNAL' | 'CUSTOM';
-export type ResourceType = 'MENU' | 'PAGE' | 'BUTTON' | 'API' | 'DATA' | 'REPORT';
+export type ResourceType = 'MENU' | 'PAGE' | 'BUTTON' | 'API' | 'DATA' | 'REPORT' | 'FIELD';
 export type PolicyType = 'ABAC' | 'TIME' | 'IP' | 'COMPOSITE';
 export type PermissionEffect = 'ALLOW' | 'DENY';
 export type SessionStatus = 'ACTIVE' | 'REVOKED' | 'EXPIRED';
 export type AuditCategory = 'LOGIN' | 'TOKEN' | 'USER' | 'PERMISSION' | 'ADMIN' | 'SELF_SERVICE' | 'RISK';
 export type AuditResult = 'SUCCESS' | 'FAILURE';
+
+export type SystemDomain = {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  enabled: boolean;
+};
+
+export type BusinessDomain = {
+  id: string;
+  domainId: string;
+  appId: string;
+  code: string;
+  name: string;
+  description?: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
 
 export type UserAccount = {
   id: string;
@@ -60,6 +80,7 @@ export type Role = {
   name: string;
   description?: string;
   scope: RoleScope;
+  domainId?: string;
   applicationId?: string;
   clientId?: string;
   permissionIds: string[];
@@ -69,6 +90,8 @@ export type Permission = {
   id: string;
   permissionCode?: string;
   permissionName?: string;
+  domainId?: string;
+  businessDomainId?: string;
   roleId: string;
   roleCode: string;
   resourceId: string;
@@ -81,6 +104,8 @@ export type Permission = {
 
 export type AppResource = {
   id: string;
+  domainId?: string;
+  businessDomainId?: string;
   applicationId: string;
   resourceCode: string;
   name: string;
@@ -159,6 +184,7 @@ export type UserAuthorizationDetail = {
 
 export type AccessApplication = {
   id: string;
+  domainId: string;
   clientId: string;
   name: string;
   appType: ApplicationType;
@@ -169,6 +195,19 @@ export type AccessApplication = {
   logoutUris: string[];
   accessTokenTtlSeconds: number;
   refreshTokenTtlSeconds: number;
+  oidcConfig?: OidcClientConfig;
+};
+
+export type OidcClientConfig = {
+  issuer?: string;
+  discoveryUrl?: string;
+  authorizeUrl?: string;
+  tokenUrl?: string;
+  userInfoUrl?: string;
+  jwksUrl?: string;
+  scope: string;
+  responseType: string;
+  grantType: string;
 };
 
 export type RotatedSecret = {

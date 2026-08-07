@@ -9,10 +9,74 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import type { CurrentUser } from '@/types/api';
-import { clearLoginToken, getAccessToken } from '@/utils/token';
-import { currentUser, logout } from '@/services/auth';
+import { clearLoginToken, getAccessToken, getAccessTokenRemainingMs, LOGIN_TOKEN_CHANGED_EVENT } from '@/utils/token';
+import { currentUser, logout, refreshAccessToken } from '@/services/auth';
 
 const loginPath = '/login';
+let accessTokenExpiryTimer: ReturnType<typeof setTimeout> | undefined;
+let lastActivityRefreshAt = 0;
+
+function clearAccessTokenExpiryTimer() {
+  if (accessTokenExpiryTimer) {
+    clearTimeout(accessTokenExpiryTimer);
+    accessTokenExpiryTimer = undefined;
+  }
+}
+
+function redirectToLoginWhenExpired() {
+  if (history.location.pathname === loginPath) {
+    return;
+  }
+  clearLoginToken();
+  message.warning('登录已过期，请重新登录');
+  history.push(loginPath);
+}
+
+function scheduleAccessTokenExpiryRedirect() {
+  clearAccessTokenExpiryTimer();
+  const remainingMs = getAccessTokenRemainingMs();
+  if (remainingMs <= 0) {
+    return;
+  }
+  accessTokenExpiryTimer = setTimeout(redirectToLoginWhenExpired, remainingMs + 100);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(LOGIN_TOKEN_CHANGED_EVENT, scheduleAccessTokenExpiryRedirect);
+}
+
+function shouldRefreshAccessToken(url: string) {
+  return ![
+    '/api/v1/auth/login',
+    '/api/v1/auth/refresh',
+    '/api/v1/auth/logout',
+    '/api/v1/auth/logout-all',
+  ].some((path) => url.startsWith(path));
+}
+
+async function refreshTokenForUserActivity() {
+  if (history.location.pathname === loginPath || !getAccessToken()) {
+    return;
+  }
+  const now = Date.now();
+  if (now - lastActivityRefreshAt < 5000) {
+    return;
+  }
+  lastActivityRefreshAt = now;
+  clearAccessTokenExpiryTimer();
+  const token = await refreshAccessToken();
+  if (!token && history.location.pathname !== loginPath) {
+    history.push(loginPath);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  ['click', 'keydown', 'scroll', 'touchstart'].forEach((eventName) => {
+    window.addEventListener(eventName, () => {
+      refreshTokenForUserActivity().catch(() => undefined);
+    }, { passive: true });
+  });
+}
 
 export async function getInitialState(): Promise<{
   currentUser?: CurrentUser;
@@ -32,6 +96,9 @@ export async function getInitialState(): Promise<{
 
   if (history.location.pathname !== loginPath) {
     const user = await fetchUserInfo();
+    if (user) {
+      scheduleAccessTokenExpiryRedirect();
+    }
     return { currentUser: user, fetchUserInfo };
   }
 
@@ -41,8 +108,15 @@ export async function getInitialState(): Promise<{
 export const request: RequestConfig = {
   timeout: 15000,
   requestInterceptors: [
-    (url, options) => {
-      const token = getAccessToken();
+    async (url, options) => {
+      let token = getAccessToken();
+      if (token && shouldRefreshAccessToken(url)) {
+        clearAccessTokenExpiryTimer();
+        token = await refreshAccessToken();
+        if (!token && history.location.pathname !== loginPath) {
+          history.push(loginPath);
+        }
+      }
       const headers = {
         ...(options.headers || {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -55,6 +129,7 @@ export const request: RequestConfig = {
       if (response.status === 401 || response.status === 403) {
         if (history.location.pathname !== loginPath) {
           clearLoginToken();
+          clearAccessTokenExpiryTimer();
           history.push(loginPath);
         }
       }
@@ -122,6 +197,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => ({
   onPageChange: () => {
     if (!initialState?.currentUser && !getAccessToken() && history.location.pathname !== loginPath) {
       history.push(loginPath);
+    } else if (initialState?.currentUser) {
+      scheduleAccessTokenExpiryRedirect();
     }
   },
   avatarProps: {
@@ -146,6 +223,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => ({
               onClick: async () => {
                 await logout().catch(() => undefined);
                 clearLoginToken();
+                clearAccessTokenExpiryTimer();
                 history.push(loginPath);
               },
             },

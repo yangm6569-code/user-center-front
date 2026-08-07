@@ -56,10 +56,10 @@ export default function AuditPage() {
         className="uc-card"
         style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}
         items={[
-          { key: 'login', label: '鐧诲綍瀹¤', children: <AuditTable loader={pageLoginEvents} /> },
-          { key: 'token', label: 'Token 瀹¤', children: <AuditTable loader={pageTokenEvents} /> },
-          { key: 'admin', label: '绠＄悊瀹¤', children: <AuditTable loader={pageAdminEvents} /> },
-          { key: 'permission', label: '鏉冮檺瀹¤', children: <AuditTable loader={pagePermissionEvents} /> },
+          { key: 'login', label: '登录审计', children: <AuditTable loader={pageLoginEvents} /> },
+          { key: 'token', label: 'Token 审计', children: <AuditTable loader={pageTokenEvents} /> },
+          { key: 'admin', label: '管理审计', children: <AuditTable loader={pageAdminEvents} /> },
+          { key: 'permission', label: '权限审计', children: <AuditTable loader={pagePermissionEvents} /> },
         ]}
       />
       </div>

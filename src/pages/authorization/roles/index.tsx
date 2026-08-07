@@ -1,136 +1,59 @@
 import { useEffect, useState } from 'react';
+import { history } from 'umi';
 import {
   ModalForm,
   PageContainer,
-  ProFormDateTimePicker,
-  ProFormDigit,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
   ProTable,
 } from '@ant-design/pro-components';
 import type { ProColumns } from '@ant-design/pro-components';
-import { Button, Card, Col, Drawer, Row, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, Modal, Row, Space, Tag, Tooltip, Typography, message } from 'antd';
 import {
+  DeleteOutlined,
+  EditOutlined,
   EyeOutlined,
   PlusOutlined,
-  SafetyCertificateOutlined,
-  TeamOutlined,
-  UserAddOutlined,
 } from '@ant-design/icons';
 import StatCard from '@/components/StatCard';
-import type { AccessApplication, Permission, Role } from '@/types/api';
-import { listApplications } from '@/services/applications';
+import type { Role } from '@/types/api';
 import {
-  assignGroupRole,
-  assignUserRole,
-  bindRolePermissions,
   createRole,
-  listPermissions,
+  deleteRole,
   listRoles,
+  updateRole,
 } from '@/services/authorization';
-
-function permissionLabel(permission: Permission) {
-  const name = permission.permissionName || permission.scope || permission.permissionCode || permission.id;
-  const code = permission.permissionCode || permission.id;
-  return `${name} (${code})`;
-}
 
 export default function RoleListPage() {
   const [roles, setRoles] = useState<Role[]>([]);
-  const [applications, setApplications] = useState<AccessApplication[]>([]);
-  const [permissionOptions, setPermissionOptions] = useState<Permission[]>([]);
-  const [permissionCatalog, setPermissionCatalog] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(false);
-  const [permissionLoading, setPermissionLoading] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [userRole, setUserRole] = useState<Role>();
-  const [groupRole, setGroupRole] = useState<Role>();
-  const [bindPermissionRole, setBindPermissionRole] = useState<Role>();
-  const [viewPermissionRole, setViewPermissionRole] = useState<Role>();
-  const [selectedPermissionAppId, setSelectedPermissionAppId] = useState<string>();
-
-  const applicationOptions = applications.map((app) => ({
-    label: `${app.name} (${app.clientId})`,
-    value: app.clientId,
-  }));
-
-  const permissionSelectOptions = permissionOptions.map((permission) => ({
-    label: permissionLabel(permission),
-    value: permission.id,
-  }));
-
-  const permissionMap = new Map(permissionCatalog.map((permission) => [permission.id, permission]));
-  const viewPermissionRows = (viewPermissionRole?.permissionIds || []).map((permissionId) => (
-    permissionMap.get(permissionId) || {
-      id: permissionId,
-      permissionCode: permissionId,
-      permissionName: permissionId,
-      roleId: viewPermissionRole?.id || '',
-      roleCode: viewPermissionRole?.code || '',
-      resourceId: '',
-      resourceCode: '',
-      clientId: '',
-      scope: '',
-      effect: 'ALLOW' as const,
-    }
-  ));
+  const [editRole, setEditRole] = useState<Role>();
 
   const load = async () => {
     setLoading(true);
     try {
-      const [roleData, appData] = await Promise.all([
-        listRoles(),
-        listApplications().catch(() => []),
-      ]);
+      const roleData = await listRoles();
       setRoles(roleData.filter((item: Role) => item.scope === 'PLATFORM'));
-      setApplications(appData);
     } finally {
       setLoading(false);
     }
   };
 
-  const loadPermissionOptions = async (clientId?: string) => {
-    if (!clientId) {
-      setPermissionOptions([]);
-      return;
-    }
-    setPermissionLoading(true);
-    try {
-      setPermissionOptions(await listPermissions(clientId).catch(() => []));
-    } finally {
-      setPermissionLoading(false);
-    }
-  };
-
-  const loadPermissionCatalog = async () => {
-    setPermissionLoading(true);
-    try {
-      const apps = applications.length ? applications : await listApplications().catch(() => []);
-      if (!applications.length) {
-        setApplications(apps);
-      }
-      const permissionGroups = await Promise.all(
-        apps.map((app) => listPermissions(app.clientId).catch(() => [])),
-      );
-      setPermissionCatalog(permissionGroups.flat());
-    } finally {
-      setPermissionLoading(false);
-    }
-  };
-
-  const openBindPermission = async (role: Role) => {
-    const defaultClientId = selectedPermissionAppId || applications[0]?.clientId;
-    setSelectedPermissionAppId(defaultClientId);
-    if (defaultClientId) {
-      await loadPermissionOptions(defaultClientId);
-    }
-    setBindPermissionRole(role);
-  };
-
-  const openViewPermission = async (role: Role) => {
-    setViewPermissionRole(role);
-    await loadPermissionCatalog();
+  const confirmDelete = (record: Role) => {
+    Modal.confirm({
+      title: `${'\u786e\u8ba4\u5220\u9664\u89d2\u8272'} ${record.name}`,
+      content: '\u5982\u679c\u89d2\u8272\u5df2\u7ed1\u5b9a\u7528\u6237\u6216\u5206\u7ec4\uff0c\u540e\u7aef\u4f1a\u62d2\u7edd\u5220\u9664\u3002',
+      okText: '\u5220\u9664',
+      cancelText: '\u53d6\u6d88',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        await deleteRole(record.id);
+        message.success('\u89d2\u8272\u5df2\u5220\u9664');
+        await load();
+      },
+    });
   };
 
   useEffect(() => {
@@ -139,39 +62,43 @@ export default function RoleListPage() {
 
   const columns: ProColumns<Role>[] = [
     {
-      title: '角色',
+      title: '\u89d2\u8272',
       dataIndex: 'name',
       render: (_, record) => (
         <Space direction="vertical" size={0}>
-          <strong>{record.name}</strong>
-          <span style={{ color: '#6b7280' }}>{record.code}</span>
+          <Button className="uc-text-button" type="link" onClick={() => history.push(`/authorization/roles/${record.id}`)}>
+            {record.name}
+          </Button>
+          <Typography.Text type="secondary">{record.code}</Typography.Text>
         </Space>
       ),
     },
     {
-      title: '范围',
+      title: '\u8303\u56f4',
       dataIndex: 'scope',
       width: 110,
-      render: () => <Tag color="purple">平台</Tag>,
+      render: () => <Tag color="purple">{'\u5e73\u53f0'}</Tag>,
     },
-    { title: '描述', dataIndex: 'description', ellipsis: true, renderText: (value) => value || '-' },
     {
-      title: '操作',
+      title: '\u63cf\u8ff0',
+      dataIndex: 'description',
+      ellipsis: true,
+      renderText: (value) => value || '-',
+    },
+    {
+      title: '\u64cd\u4f5c',
       valueType: 'option',
-      width: 460,
+      width: 160,
       render: (_, record) => [
-        <Button key="view-permission" type="link" icon={<EyeOutlined />} onClick={() => openViewPermission(record)}>
-          查看权限
-        </Button>,
-        <Button key="bind-permission" type="link" icon={<SafetyCertificateOutlined />} onClick={() => openBindPermission(record)}>
-          绑定权限
-        </Button>,
-        <Button key="user" type="link" icon={<UserAddOutlined />} onClick={() => setUserRole(record)}>
-          绑定用户
-        </Button>,
-        <Button key="group" type="link" icon={<TeamOutlined />} onClick={() => setGroupRole(record)}>
-          绑定分组
-        </Button>,
+        <Tooltip key="detail" title={'\u8be6\u60c5'}>
+          <Button type="link" icon={<EyeOutlined />} aria-label={'\u8be6\u60c5'} onClick={() => history.push(`/authorization/roles/${record.id}`)} />
+        </Tooltip>,
+        <Tooltip key="edit" title={'\u7f16\u8f91'}>
+          <Button type="link" icon={<EditOutlined />} aria-label={'\u7f16\u8f91'} onClick={() => setEditRole(record)} />
+        </Tooltip>,
+        <Tooltip key="delete" title={'\u5220\u9664'}>
+          <Button type="link" danger icon={<DeleteOutlined />} aria-label={'\u5220\u9664'} onClick={() => confirmDelete(record)} />
+        </Tooltip>,
       ],
     },
   ];
@@ -179,193 +106,83 @@ export default function RoleListPage() {
   return (
     <PageContainer
       className="uc-page-container"
-      title="平台角色管理"
-      subTitle="维护用户中台的平台级管理角色，并绑定权限、用户或分组"
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>新建平台角色</Button>}
+      title={'\u5e73\u53f0\u89d2\u8272\u7ba1\u7406'}
+      subTitle={'\u7ef4\u62a4\u7528\u6237\u4e2d\u53f0\u7684\u5e73\u53f0\u7ea7\u7ba1\u7406\u89d2\u8272'}
+      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>{'\u65b0\u5efa\u5e73\u53f0\u89d2\u8272'}</Button>}
     >
       <div className="uc-page">
+        <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
+          <Col xs={24} sm={12} lg={8}><StatCard label={'\u5e73\u53f0\u89d2\u8272\u603b\u6570'} value={roles.length} tone="purple" /></Col>
+          <Col xs={24} sm={12} lg={8}><StatCard label={'\u89d2\u8272\u8303\u56f4'} value={'\u5e73\u53f0'} /></Col>
+          <Col xs={24} sm={12} lg={8}><StatCard label={'\u6388\u6743\u5bf9\u8c61'} value={'\u6743\u9650/\u7528\u6237/\u5206\u7ec4'} tone="green" /></Col>
+        </Row>
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
-        <Col xs={24} sm={12} lg={8}><StatCard label="平台角色总数" value={roles.length} tone="purple" /></Col>
-        <Col xs={24} sm={12} lg={8}><StatCard label="角色范围" value="平台" /></Col>
-        <Col xs={24} sm={12} lg={8}><StatCard label="授权对象" value="权限/用户/分组" tone="green" /></Col>
-      </Row>
+        <Card className="uc-card uc-compact-table" styles={{ body: { padding: 0 } }}>
+          <ProTable<Role>
+            rowKey="id"
+            loading={loading}
+            columns={columns}
+            dataSource={roles}
+            search={false}
+            options={false}
+            pagination={{ pageSize: 10 }}
+          />
+        </Card>
 
-      <Card className="uc-card uc-compact-table" styles={{ body: { padding: 0 } }}>
-        <ProTable<Role>
-          rowKey="id"
-          loading={loading}
-          columns={columns}
-          dataSource={roles}
-          search={false}
-          options={false}
-          pagination={{ pageSize: 10 }}
-        />
-      </Card>
-
-      <ModalForm
-        title="新建平台角色"
-        open={createOpen}
-        modalProps={{ destroyOnClose: true, onCancel: () => setCreateOpen(false) }}
-        onFinish={async (values) => {
-          await createRole({
-            code: values.code,
-            name: values.name,
-            description: values.description,
-            scope: 'PLATFORM',
-          });
-          message.success('平台角色已创建');
-          setCreateOpen(false);
-          load();
-          return true;
-        }}
-      >
-        <ProFormText name="code" label="角色编码" rules={[{ required: true }]} />
-        <ProFormText name="name" label="角色名称" rules={[{ required: true }]} />
-        <ProFormTextArea name="description" label="描述" />
-      </ModalForm>
-
-      <ModalForm
-        title={`绑定权限${bindPermissionRole ? ` - ${bindPermissionRole.name}` : ''}`}
-        open={Boolean(bindPermissionRole)}
-        initialValues={{
-          applicationId: selectedPermissionAppId,
-          permissionIds: bindPermissionRole?.permissionIds || [],
-          mode: 'append',
-        }}
-        modalProps={{
-          destroyOnClose: true,
-          onCancel: () => {
-            setBindPermissionRole(undefined);
-            setPermissionOptions([]);
-          },
-        }}
-        onFinish={async (values) => {
-          if (!bindPermissionRole) return false;
-          await bindRolePermissions({
-            roleId: bindPermissionRole.id,
-            permissionIds: values.permissionIds || [],
-            mode: values.mode || 'append',
-            reason: values.reason,
-          });
-          message.success('角色权限已更新');
-          setBindPermissionRole(undefined);
-          setPermissionOptions([]);
-          await load();
-          return true;
-        }}
-      >
-        <ProFormSelect
-          name="applicationId"
-          label="接入应用"
-          options={applicationOptions}
-          rules={[{ required: true }]}
-          showSearch
-          optionFilterProp="label"
-          fieldProps={{
-            onChange: (value) => {
-              const clientId = String(value);
-              setSelectedPermissionAppId(clientId);
-              loadPermissionOptions(clientId);
-            },
+        <ModalForm
+          title={'\u65b0\u5efa\u5e73\u53f0\u89d2\u8272'}
+          open={createOpen}
+          modalProps={{ destroyOnClose: true, onCancel: () => setCreateOpen(false) }}
+          onFinish={async (values) => {
+            await createRole({
+              code: values.code,
+              name: values.name,
+              description: values.description,
+              scope: 'PLATFORM',
+            });
+            message.success('\u5e73\u53f0\u89d2\u8272\u5df2\u521b\u5efa');
+            setCreateOpen(false);
+            load();
+            return true;
           }}
-        />
-        <ProFormSelect
-          name="mode"
-          label="绑定方式"
-          options={[
-            { label: '追加权限', value: 'append' },
-            { label: '替换该角色全部权限', value: 'replace' },
-          ]}
-          rules={[{ required: true }]}
-        />
-        <ProFormSelect
-          name="permissionIds"
-          label="权限点"
-          mode="multiple"
-          options={permissionSelectOptions}
-          rules={[{ required: true }]}
-          showSearch
-          optionFilterProp="label"
-          fieldProps={{ loading: permissionLoading, maxTagCount: 'responsive' }}
-        />
-        <ProFormTextArea name="reason" label="授权原因" />
-        <Typography.Text type="secondary">
-          平台角色可以绑定不同应用下的权限点；如果选择“替换”，会用当前勾选的权限覆盖这个角色已有的全部权限。
-        </Typography.Text>
-      </ModalForm>
+        >
+          <ProFormText name="code" label={'\u89d2\u8272\u7f16\u7801'} rules={[{ required: true }]} />
+          <ProFormText name="name" label={'\u89d2\u8272\u540d\u79f0'} rules={[{ required: true }]} />
+          <ProFormTextArea name="description" label={'\u63cf\u8ff0'} />
+        </ModalForm>
 
-      <ModalForm
-        title={`绑定用户角色${userRole ? ` - ${userRole.name}` : ''}`}
-        open={Boolean(userRole)}
-        modalProps={{ destroyOnClose: true, onCancel: () => setUserRole(undefined) }}
-        onFinish={async (values) => {
-          if (!userRole) return false;
-          await assignUserRole(values.userId, {
-            roleId: userRole.id,
-            expiresAt: values.expiresAt,
-            reason: values.reason,
-          });
-          message.success('已绑定用户角色');
-          setUserRole(undefined);
-          return true;
-        }}
-      >
-        <ProFormDigit name="userId" label="用户 ID" min={1} fieldProps={{ precision: 0 }} rules={[{ required: true }]} />
-        <ProFormDateTimePicker name="expiresAt" label="过期时间" />
-        <ProFormTextArea name="reason" label="授权原因" />
-      </ModalForm>
-
-      <ModalForm
-        title={`绑定分组角色${groupRole ? ` - ${groupRole.name}` : ''}`}
-        open={Boolean(groupRole)}
-        modalProps={{ destroyOnClose: true, onCancel: () => setGroupRole(undefined) }}
-        onFinish={async (values) => {
-          if (!groupRole) return false;
-          await assignGroupRole(values.groupId, groupRole.id);
-          message.success('已绑定分组角色');
-          setGroupRole(undefined);
-          return true;
-        }}
-      >
-        <ProFormDigit name="groupId" label="分组 ID" min={1} fieldProps={{ precision: 0 }} rules={[{ required: true }]} />
-      </ModalForm>
-
-      <Drawer
-        title={`查看权限${viewPermissionRole ? ` - ${viewPermissionRole.name}` : ''}`}
-        width={820}
-        open={Boolean(viewPermissionRole)}
-        destroyOnClose
-        onClose={() => setViewPermissionRole(undefined)}
-      >
-        <Table<Permission>
-          rowKey="id"
-          loading={permissionLoading}
-          dataSource={viewPermissionRows}
-          pagination={{ pageSize: 8 }}
-          columns={[
-            {
-              title: '权限点',
-              dataIndex: 'permissionName',
-              render: (_, record) => (
-                <Space direction="vertical" size={0}>
-                  <Typography.Text strong>{record.permissionName || record.scope || record.permissionCode || record.id}</Typography.Text>
-                  <Typography.Text type="secondary">{record.permissionCode || record.id}</Typography.Text>
-                </Space>
-              ),
-            },
-            { title: '应用', dataIndex: 'clientId', width: 180, render: (value) => value || '-' },
-            { title: '资源', dataIndex: 'resourceCode', render: (value) => value || '-' },
-            { title: '动作', dataIndex: 'scope', width: 140, render: (value) => value || '-' },
-            {
-              title: '效果',
-              dataIndex: 'effect',
-              width: 90,
-              render: (value) => <Tag color={value === 'DENY' ? 'red' : 'green'}>{value || 'ALLOW'}</Tag>,
-            },
-          ]}
-        />
-      </Drawer>
+        <ModalForm
+          title={`${'\u7f16\u8f91\u5e73\u53f0\u89d2\u8272'}${editRole ? ` - ${editRole.name}` : ''}`}
+          open={Boolean(editRole)}
+          initialValues={editRole ? { name: editRole.name, description: editRole.description, enabled: true } : undefined}
+          modalProps={{ destroyOnClose: true, onCancel: () => setEditRole(undefined) }}
+          onFinish={async (values) => {
+            if (!editRole) return false;
+            await updateRole({
+              id: editRole.id,
+              name: values.name,
+              description: values.description,
+              enabled: values.enabled,
+            });
+            message.success('\u5e73\u53f0\u89d2\u8272\u5df2\u66f4\u65b0');
+            setEditRole(undefined);
+            await load();
+            return true;
+          }}
+        >
+          <ProFormText name="code" label={'\u89d2\u8272\u7f16\u7801'} initialValue={editRole?.code} disabled />
+          <ProFormText name="name" label={'\u89d2\u8272\u540d\u79f0'} rules={[{ required: true }]} />
+          <ProFormSelect
+            name="enabled"
+            label={'\u72b6\u6001'}
+            initialValue={true}
+            options={[
+              { label: '\u542f\u7528', value: true },
+              { label: '\u505c\u7528', value: false },
+            ]}
+          />
+          <ProFormTextArea name="description" label={'\u63cf\u8ff0'} />
+        </ModalForm>
       </div>
     </PageContainer>
   );
